@@ -1,0 +1,14 @@
+{
+    "version": "1.0.0",
+    "date": "2026-10-14",
+    "notes": "1.0.0 — Première version : modules rangés en sections dans le menu Modules (liste dans menu.php, par clé de menu ou par dossier) ; mise à jour depuis IANSEO à partir d’un dépôt GitHub privé (jeton dans module.local.php).",
+    "files": [
+        "menu.php",
+        "lib/update.php",
+        "admin/update.php",
+        "module.local.example.php",
+        "README.md",
+        "docs/NOUVEAUTES.md",
+        "version.json"
+    ]
+}

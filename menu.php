@@ -1,0 +1,164 @@
+<?php
+/**
+ * ZZ_MES_MODULES/menu.php — range les modules en sections dans le menu « Modules » d'IANSEO.
+ *
+ * ═══ COMMENT IANSEO CONSTRUIT LE MENU « MODULES » ═══════════════════════════════════
+ *
+ * Dans Common/Menu.php, IANSEO prépare un tableau $ret['MODS'] (le menu « Modules »),
+ * puis inclut un par un les fichiers menu.php des modules, dans cet ordre :
+ *   1. Modules/{dossier}/menu.php          (modules livrés avec IANSEO, et Modules/Custom/menu.php)
+ *   2. Modules/Sets/{dossier}/menu.php     (réglages par pays)
+ *   3. Modules/Custom/{dossier}/menu.php   (modules ajoutés), PAR ORDRE ALPHABÉTIQUE du dossier
+ * Chaque menu.php ajoute ses entrées dans $ret['MODS'] ; l'ordre d'ajout = l'ordre d'affichage.
+ *
+ * Une entrée de $ret['MODS'] peut être :
+ *   - une ligne simple, ajoutée sans nom :      $ret['MODS'][] = 'Libellé|adresse';
+ *   - un trait de séparation :                   $ret['MODS'][] = MENU_DIVIDER;
+ *   - un sous-menu, rangé sous une CLÉ (un nom) : $ret['MODS']['TDM'] = ['Titre', 'Libellé|adresse', …];
+ *   - la toute première case ($ret['MODS'][0]) est le titre du menu, « Modules » : on n'y touche pas.
+ *
+ * ═══ CE QUE FAIT CE FICHIER ═════════════════════════════════════════════════════════
+ *
+ * Le dossier s'appelle « ZZ_… » pour être inclus EN DERNIER (ordre alphabétique) : à ce
+ * moment, tous les autres modules ont déjà ajouté leurs entrées. Ce fichier :
+ *   1. retire du menu les entrées de chaque section ;
+ *   2. les remet à la fin du menu, section par section, chacune après un trait et son titre ;
+ *   3. supprime les traits en double laissés par les entrées déplacées.
+ * Il ne modifie ni IANSEO ni aucun autre module. Les mises à jour d'IANSEO ne touchent pas
+ * Modules/Custom/, donc il reste en place. Pour revenir au menu d'origine : supprimer ce dossier.
+ */
+
+// ═══ 1. LES SECTIONS : la seule partie à modifier ════════════════════════════════════
+//
+// Une ligne par section :  'Titre affiché' => [modules de la section, dans l'ordre voulu],
+// Les sections s'affichent dans l'ordre des lignes. Un module se désigne de deux façons :
+//
+//   - par sa CLÉ, quand son menu.php crée un sous-menu : chercher dans le menu.php du module
+//     la ligne $ret['MODS']['XXX'] et reprendre 'XXX' (majuscules et minuscules comptent) ;
+//
+//   - par son DOSSIER, quand le module n'a pas de clé (simple ligne dans le menu) :
+//     'dossier:nom' prend toutes les entrées du menu qui ouvrent une page de
+//     Modules/Custom/nom/ (le nom du dossier, majuscules et minuscules indifférentes).
+//
+// Un module absent du menu (pas de compétition ouverte, pas les droits, module désinstallé)
+// est simplement ignoré ; une section dont aucun module n'est affiché n'apparaît pas.
+// Un module qui n'est dans aucune section reste à sa place d'origine, en haut du menu.
+$mesSections = [
+
+    // Mes modules (dépôts GitHub CorentinA1) :
+    //   TDM          = Trophée des Mixtes           → Modules/Custom/TDM/menu.php        ($ret['MODS']['TDM'])
+    //   Greffe       = Greffe, frais d'inscription  → Modules/Custom/ENGAGEMENT/menu.php ($ret['MODS']['Greffe'])
+    //   MENUSECTIONS = ce module-ci (sa page de mise à jour) → plus bas, partie 1 bis
+    'Mes modules' => ['TDM', 'Greffe', 'MENUSECTIONS'],
+
+    // Outils :
+    //   EXPORTLISTE = Export liste            → Modules/Custom/EXPORT_LISTE/menu.php
+    //   Tools       = Outils (impression)     → Modules/Custom/Prints/menu.php
+    'Outils' => ['EXPORTLISTE', 'Tools'],
+
+    // FFTA :
+    //   SFA                = Synchro FFTA (utilise la bibliothèque Modules/Custom/_shared/,
+    //                        qui n'a pas d'entrée de menu à elle)  → Modules/Custom/SYNCHRO_FFTA/menu.php
+    //   TNM                = Trophée National des Mixtes           → Modules/Custom/TNM/menu.php
+    //   POULES             = Poules — Enjeux & classement live     → Modules/Custom/POULES/menu.php
+    //   SCORECARD_SPLITTER = Scorecards by club or archer          → Modules/Custom/SCORECARD_SPLITTER/menu.php
+    //   GUIDE              = Interactive Guide                     → Modules/Custom/GUIDE/menu.php
+    //   THEME              = Theme (couleurs, mode sombre)         → Modules/Custom/THEME/menu.php
+    'FFTA' => ['SFA', 'TNM', 'POULES', 'SCORECARD_SPLITTER', 'GUIDE', 'THEME'],
+
+    // Autre :
+    //   dossier:aide = « Aide Concours ». Ce n'est pas un sous-menu mais une simple ligne, ajoutée
+    //   par Modules/Custom/menu.php (sans clé) : on la reconnaît à son adresse, Modules/Custom/aide/.
+    'Autre' => ['dossier:aide'],
+];
+
+// ═══ 1 bis. L'ENTRÉE DE CE MODULE : « Sections du menu › Mise à jour du module » ═════════
+//
+// Réservée à l'administrateur, comme dans TDM et Greffe : droit AclRoot en écriture et, si un
+// module de comptes (AUTH) est actif, la vue « administrateur serveur » (AUTH_ROOT).
+// Elle est créée ici, sous la clé 'MENUSECTIONS', puis rangée comme les autres par la partie 3
+// (dans la section « Mes modules » ci-dessus).
+if (subFeatureAcl($acl, AclRoot, '') >= AclReadWrite
+    && (empty($_SESSION['AUTH_User']) || !empty($_SESSION['AUTH_ROOT']))) {
+    $ret['MODS']['MENUSECTIONS'] = [
+        'Sections du menu',
+        'Mise à jour du module|' . $CFG->ROOT_DIR . 'Modules/Custom/' . basename(__DIR__) . '/admin/update.php',
+    ];
+}
+
+// ═══ 2. FONCTION UTILE ═════════════════════════════════════════════════════════════
+//
+// L'entrée $entree ouvre-t-elle une page du dossier Modules/Custom/$dossier/ ?
+// Une ligne simple est un texte « Libellé|adresse » : on cherche le dossier dans l'adresse.
+// Un sous-menu est un tableau de lignes : on regarde chacune (la fonction s'appelle
+// elle-même, d'où le « use (&$mesDansDossier) »).
+// Toutes les variables commencent par « $mes » : ce fichier s'exécute au milieu du code
+// d'IANSEO, et des noms trop simples ($i, $titre…) pourraient en écraser d'autres.
+$mesDansDossier = function ($entree, $dossier) use (&$mesDansDossier) {
+    if (is_array($entree)) {
+        foreach ($entree as $e) if ($mesDansDossier($e, $dossier)) return true;
+        return false;
+    }
+    return is_string($entree) && stripos($entree, '/Modules/Custom/' . $dossier . '/') !== false;
+};
+
+// ═══ 3. DÉPLACEMENT DES MODULES, SECTION PAR SECTION ═══════════════════════════════
+foreach ($mesSections as $mesTitre => $mesCles) {
+
+    // 3a. On retire du menu les entrées de la section, en les gardant de côté dans $mesTrouves
+    //     sous la forme [clé d'origine, entrée] (la clé est un nom, ou un numéro pour une ligne simple).
+    $mesTrouves = [];
+    foreach ($mesCles as $mesCle) {
+        if (strpos($mesCle, 'dossier:') === 0) {
+            // Module désigné par son dossier : on parcourt tout le menu (sauf la case 0, le titre
+            // « Modules ») et on prend chaque entrée qui ouvre une page de ce dossier.
+            $mesDossier = substr($mesCle, strlen('dossier:'));
+            foreach ($ret['MODS'] as $k => $e) {
+                if ($k !== 0 && $mesDansDossier($e, $mesDossier)) {
+                    $mesTrouves[] = [$k, $e];
+                    unset($ret['MODS'][$k]);
+                }
+            }
+        } elseif (isset($ret['MODS'][$mesCle])) {
+            // Module désigné par sa clé : on prend son sous-menu entier.
+            $mesTrouves[] = [$mesCle, $ret['MODS'][$mesCle]];
+            unset($ret['MODS'][$mesCle]);
+        }
+    }
+
+    // 3b. Rien à afficher (aucun module de la section dans le menu) : pas de section.
+    if (!$mesTrouves) continue;
+
+    // 3c. On remet les entrées à la fin du menu : un trait, le titre de la section, puis les modules.
+    //     Le titre n'a pas d'adresse (pas de « | ») : IANSEO en fait un lien vers « #url », qui ne
+    //     mène nulle part ; le style l'affiche en gras, un peu pâle, sans curseur de lien.
+    $ret['MODS'][] = MENU_DIVIDER;
+    $ret['MODS'][] = '<span style="font-weight:bold;opacity:.75;cursor:default">' . $mesTitre . '</span>';
+    foreach ($mesTrouves as [$k, $e]) {
+        // Un sous-menu reprend sa clé (d'autres modules peuvent s'en servir) ; une ligne simple
+        // reçoit un nouveau numéro, en fin de menu.
+        if (is_int($k)) $ret['MODS'][] = $e; else $ret['MODS'][$k] = $e;
+    }
+}
+
+// ═══ 4. NETTOYAGE DES TRAITS ═══════════════════════════════════════════════════════
+//
+// Un module déplacé laisse parfois son trait de séparation derrière lui (ex. Modules/Custom/menu.php
+// ajoute un trait juste avant « Aide Concours »). On reconstruit le menu en sautant :
+//   - un trait qui suit directement un autre trait ;
+//   - les traits restés tout à la fin.
+$mesListe = [];
+foreach ($ret['MODS'] as $k => $e) {
+    if ($e === MENU_DIVIDER && $mesListe && end($mesListe)[1] === MENU_DIVIDER) continue;
+    $mesListe[] = [$k, $e];
+}
+while ($mesListe && end($mesListe)[1] === MENU_DIVIDER) array_pop($mesListe);
+$ret['MODS'] = [];
+foreach ($mesListe as [$k, $e]) {
+    // Les lignes simples sont renumérotées dans l'ordre (la case 0, le titre « Modules », reste la première).
+    if (is_int($k)) $ret['MODS'][] = $e; else $ret['MODS'][$k] = $e;
+}
+
+// ═══ 5. MÉNAGE ═════════════════════════════════════════════════════════════════════
+// On efface nos variables pour ne rien laisser dans le code d'IANSEO qui nous a inclus.
+unset($mesSections, $mesDansDossier, $mesTitre, $mesCles, $mesTrouves, $mesCle, $mesDossier, $mesListe, $k, $e);
