@@ -48,7 +48,7 @@ Ne pas installer avec `git clone` sur le serveur : la page de mise à jour refus
 
 Le dépôt étant privé, GitHub demande un **jeton** :
 
-1. **Dépôt** : dans `module.json`, `"github_url": "https://github.com/<compte>/<dépôt>"`.
+1. **Dépôt** : déjà renseigné dans `module.json` (`https://github.com/CorentinA1/TriMenuModuleIanseo`).
 2. **Jeton** : sur GitHub, *Settings → Developer settings → Personal access tokens → Fine-grained tokens →
    Generate new token* :
    - *Repository access* : **Only select repositories** → ce dépôt seulement ;
