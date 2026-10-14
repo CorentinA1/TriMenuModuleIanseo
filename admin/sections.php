@@ -33,7 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(403);
         exit('Jeton de sécurité invalide : rechargez la page.');
     }
-    if (($_POST['action'] ?? '') === 'reset') {
+    if (in_array($_POST['action'] ?? '', ['disable', 'enable'], true)) {
+        $off = $_POST['action'] === 'disable';
+        $msg = zzm_sec_set_disabled($off)
+            ? ['ok', $off ? 'Module désactivé : le menu Modules reprend sa disposition d\'origine dès la page suivante. Les sections enregistrées sont gardées.'
+                          : 'Module réactivé : le menu Modules est de nouveau rangé en sections dès la page suivante.']
+            : ['err', 'Impossible de modifier le fichier disabled.local (droits d\'écriture sur le dossier du module ?).'];
+    } elseif (($_POST['action'] ?? '') === 'reset') {
         $msg = zzm_sec_reset()
             ? ['ok', 'Sections personnalisées supprimées : le menu utilise de nouveau la liste par défaut de menu.php.']
             : ['err', 'Impossible de supprimer sections.local.json (droits d\'écriture sur le dossier du module ?).'];
@@ -140,8 +146,8 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
     <?php if ($msg): ?><div class="msg <?= $msg[0] ?>"><?= $h($msg[1]) ?></div><?php endif; ?>
 
     <div class="msg warn"><b>Module indépendant d'IANSEO, sans garantie ni SAV</b> : il n'est pas développé par l'équipe
-        IANSEO. En cas de problème, supprimer le dossier <code><?= $h(basename(dirname(__DIR__))) ?></code> rend à IANSEO son menu
-        d'origine. Détails : <a href="https://github.com/CorentinA1/TriMenuModuleIanseo/blob/main/docs/AVERTISSEMENT.md" target="_blank" rel="noopener">À lire avant d'utiliser le module</a>.</div>
+        IANSEO. En cas de problème, « Désactiver » ci-dessous rend à IANSEO son menu d'origine (ou, si cette page ne
+        s'ouvre plus, supprimer le dossier <code><?= $h(basename(dirname(__DIR__))) ?></code>). Détails : <a href="https://github.com/CorentinA1/TriMenuModuleIanseo/blob/main/docs/AVERTISSEMENT.md" target="_blank" rel="noopener">À lire avant d'utiliser le module</a>.</div>
     <div class="msg info">📖 <b>Mode d'emploi</b> : sections, modules, liste par défaut et droits d'accès sont décrits dans
         l'<a href="https://github.com/CorentinA1/TriMenuModuleIanseo/blob/main/docs/UTILISATION.md" target="_blank" rel="noopener">utilisation</a>.</div>
 
@@ -154,6 +160,16 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
             détectés. Ouvrez une compétition pour les voir tous ; ceux déjà rangés sont gardés.
         <?php endif; ?>
     </div>
+
+    <?php $desactive = zzm_sec_disabled(); ?>
+    <form method="post" class="card"<?php if (!$desactive): ?> onsubmit="return confirm('Désactiver le rangement du menu ? Le menu Modules reprendra sa disposition d’origine ; vos sections sont gardées.');"<?php endif; ?>>
+        <?= $field ?><input type="hidden" name="action" value="<?= $desactive ? 'enable' : 'disable' ?>">
+        <h3>État du module : <?= $desactive ? '<span style="color:#b3261e">désactivé</span>' : '<span style="color:#1e5e33">actif</span>' ?></h3>
+        <p class="sub" style="margin:0 0 10px"><?= $desactive
+            ? 'Le menu Modules est dans sa disposition d\'origine d\'IANSEO. Réactiver range de nouveau les modules en sections (les sections enregistrées sont gardées).'
+            : 'Désactiver rend au menu Modules sa disposition d\'origine d\'IANSEO, sans rien supprimer : vos sections sont gardées et reviennent à la réactivation.' ?></p>
+        <button type="submit" class="<?= $desactive ? 'primary' : 'ghost' ?>"><?= $desactive ? 'Réactiver le module' : 'Désactiver (menu d\'origine)' ?></button>
+    </form>
 
     <form method="post">
         <?= $field ?><input type="hidden" name="action" value="save">

@@ -7,6 +7,16 @@
 > **Ouvrez une compétition avant :** certains modules n'apparaissent dans le menu qu'avec une compétition ouverte,
 > et la page ne détecte que ce qui est dans le menu. Les modules déjà rangés mais absents en ce moment sont gardés.
 
+## Désactiver et réactiver
+
+En haut de la page, **État du module** :
+- **Désactiver (menu d'origine)** : le menu Modules reprend la disposition d'origine d'IANSEO dès la page suivante.
+  Rien n'est supprimé : les sections enregistrées sont gardées. Seule l'entrée « Sections du menu » reste, en fin de
+  menu, pour pouvoir réactiver.
+- **Réactiver le module** : le menu est de nouveau rangé en sections, comme avant.
+
+## Les sections
+
 La page a trois parties :
 
 1. **Sections** : le titre et la position de chaque section. Les sections s'affichent en bas du menu, par position

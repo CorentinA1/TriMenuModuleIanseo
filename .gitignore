@@ -1,3 +1,4 @@
 # Configuration locale : jamais dans le dépôt.
 module.local.php
 sections.local.json
+disabled.local

@@ -68,6 +68,28 @@ function zzm_sec_save(array $sections)
     return true;
 }
 
+/**
+ * Module désactivé ? Le drapeau est le fichier disabled.local (LOCAL, comme sections.local.json) :
+ * tant qu'il existe, menu.php ne range plus le menu (disposition d'origine d'IANSEO). Les sections
+ * enregistrées sont gardées et reviennent à la réactivation.
+ */
+function zzm_sec_disabled()
+{
+    return is_file(dirname(__DIR__) . '/disabled.local');
+}
+
+/**
+ * Désactive (true) ou réactive (false) le rangement du menu.
+ *
+ * @return bool false si le fichier drapeau ne peut pas être écrit ou supprimé (droits du dossier).
+ */
+function zzm_sec_set_disabled($off)
+{
+    $f = dirname(__DIR__) . '/disabled.local';
+    if (!$off) return !is_file($f) || @unlink($f);
+    return is_file($f) || @file_put_contents($f, "Rangement du menu désactivé depuis IANSEO (Sections du menu).\n") !== false;
+}
+
 /** Supprime les sections enregistrées depuis IANSEO (retour à la liste de menu.php). */
 function zzm_sec_reset()
 {

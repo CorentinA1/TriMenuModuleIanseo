@@ -1,11 +1,11 @@
 # Sections du menu — IANSEO
 
-**Version 1.1.2**
+**Version 1.2.0**
 
 Module IANSEO qui range les modules installés en **sections** dans le menu **Modules** : chaque section a un trait
 et un titre, en bas du menu (« Mes modules », « Outils », « Autre »…). Les sections se choisissent depuis IANSEO,
-les modules installés étant détectés automatiquement. Il ne modifie ni IANSEO ni les autres modules, et
-n'enregistre rien en base.
+les modules installés étant détectés automatiquement, et un bouton rend au menu sa disposition d'origine. Il ne
+modifie ni IANSEO ni les autres modules, et n'enregistre rien en base.
 
 > **Module indépendant, sans garantie ni SAV.** Il n'est pas développé par l'équipe IANSEO (ianseo.net). Voir
 > [À lire avant d'utiliser le module](docs/AVERTISSEMENT.md) (licences).

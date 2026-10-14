@@ -41,7 +41,8 @@ personnaliser : **Modules → Sections du menu → Personnaliser le menu** (voir
    sont récupérés avant d'en remplacer un seul : en cas d'échec, rien n'est modifié.
 
 Le serveur web doit pouvoir écrire dans le dossier (sous Linux : `chown www-data`, voir plus haut). Les fichiers
-propres au serveur sont toujours gardés : le menu enregistré et la configuration (voir [Données](DONNEES.md)).
+propres au serveur sont toujours gardés : le menu enregistré, l'état activé ou désactivé et la configuration (voir
+[Données](DONNEES.md)).
 
 **Dépôt privé** (cas particulier) : pour installer le module depuis une copie privée du dépôt, GitHub demande un
 jeton. Créer un jeton *fine-grained* (ce dépôt seulement, *Contents : Read-only*), renseigner l'adresse du dépôt

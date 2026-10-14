@@ -1,5 +1,10 @@
 # Nouveautés de chaque version
 
+## 1.2.0
+
+- **Désactiver / réactiver** (page « Personnaliser le menu », en haut) : désactiver rend au menu Modules la disposition
+  d'origine d'IANSEO, sans rien supprimer ; réactiver remet les sections enregistrées.
+
 ## 1.1.2
 
 - **Mise à jour du module** : la ligne « Jeton GitHub » n'apparaît plus quand aucun jeton n'est renseigné : il est

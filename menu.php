@@ -104,6 +104,12 @@ if (!empty($GLOBALS['ZZM_MENU_BRUT'])) {
     $GLOBALS['ZZM_SECTIONS_DEFAUT'] = $mesSections;   // la page affiche aussi la liste par défaut
     return;
 }
+
+// Module DÉSACTIVÉ (bouton « Désactiver » de la page « Personnaliser le menu », fichier disabled.local) :
+// on s'arrête ici, sans rien déplacer. IANSEO affiche le menu Modules dans sa disposition d'origine ;
+// seule l'entrée « Sections du menu » (partie 1 bis) reste, en fin de menu, pour pouvoir réactiver.
+if (zzm_sec_disabled()) return;
+
 $mesChoix = zzm_sec_load();
 if ($mesChoix !== null) $mesSections = $mesChoix;
 

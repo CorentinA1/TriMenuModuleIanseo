@@ -86,7 +86,7 @@ function zzm_upd_raw_url(array $cfg, $rel, $ref = '')
  * Chemin relatif acceptable pour un fichier du module ?
  *
  * Lettres, chiffres, « _ - . / » seulement ; ni chemin absolu, ni « .. », ni
- * dossier caché, ni module.json / module.local.php / sections.local.json (configuration locale).
+ * dossier caché, ni module.json / module.local.php / sections.local.json / disabled.local (configuration locale).
  */
 function zzm_upd_safe_path($rel)
 {
@@ -95,7 +95,7 @@ function zzm_upd_safe_path($rel)
     foreach (explode('/', $rel) as $part) {
         if ($part === '' || $part === '.' || $part === '..' || $part[0] === '.') return false;
     }
-    foreach (['module.json', 'module.local.php', 'sections.local.json'] as $local) {
+    foreach (['module.json', 'module.local.php', 'sections.local.json', 'disabled.local'] as $local) {
         if (strcasecmp($rel, $local) === 0) return false;
     }
     return true;
