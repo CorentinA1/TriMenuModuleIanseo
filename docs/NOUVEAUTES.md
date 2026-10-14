@@ -1,5 +1,11 @@
 # Nouveautés de chaque version
 
+## 1.1.1
+
+- **Documentation** organisée comme les autres modules : README court, détails dans `docs/` (avertissement et
+  licences, installation, utilisation, données, nouveautés) ; licence non commerciale.
+- **Personnaliser le menu** : encadrés « À lire avant d'utiliser le module » et « Mode d'emploi ».
+
 ## 1.1.0
 
 - **Personnaliser le menu depuis IANSEO** (Modules → Sections du menu → Personnaliser le menu, administrateur) :

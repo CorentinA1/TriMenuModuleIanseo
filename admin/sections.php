@@ -119,6 +119,7 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
 #zzm-sec .ok   { background:#eafaf0; border:1px solid #9bd3ad; color:#1e5e33; }
 #zzm-sec .err  { background:#fdecea; border:1px solid #e6a19b; color:#b3261e; }
 #zzm-sec .info { background:#f0f4ff; border:1px solid #0254a8; color:#01367c; }
+#zzm-sec .warn { background:#fff8e1; border:1px solid #e0c46c; color:#8a5a00; }
 #zzm-sec table { border-collapse:collapse; width:100%; }
 #zzm-sec th, #zzm-sec td { border-bottom:1px solid #e6e7e8; padding:5px 8px; text-align:left; vertical-align:middle; }
 #zzm-sec th { background:#f7f7f7; font-size:12px; }
@@ -137,6 +138,12 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
     <h2>Sections du menu — Personnaliser le menu</h2>
 
     <?php if ($msg): ?><div class="msg <?= $msg[0] ?>"><?= $h($msg[1]) ?></div><?php endif; ?>
+
+    <div class="msg warn"><b>Module indépendant d'IANSEO, sans garantie ni SAV</b> : il n'est pas développé par l'équipe
+        IANSEO. En cas de problème, supprimer le dossier <code><?= $h(basename(dirname(__DIR__))) ?></code> rend à IANSEO son menu
+        d'origine. Détails : <a href="https://github.com/CorentinA1/TriMenuModuleIanseo/blob/main/docs/AVERTISSEMENT.md" target="_blank" rel="noopener">À lire avant d'utiliser le module</a>.</div>
+    <div class="msg info">📖 <b>Mode d'emploi</b> : sections, modules, liste par défaut et droits d'accès sont décrits dans
+        l'<a href="https://github.com/CorentinA1/TriMenuModuleIanseo/blob/main/docs/UTILISATION.md" target="_blank" rel="noopener">utilisation</a>.</div>
 
     <div class="msg info">
         Rangez les modules du menu <b>Modules</b> en sections : chaque section s'affiche en bas du menu, avec un trait et son

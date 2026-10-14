@@ -2,7 +2,7 @@
 /**
  * lib/update.php — mise à jour du module « Sections du menu » depuis GitHub.
  *
- * Même mécanisme que les modules TDM et Greffe, adapté à un dépôt PRIVÉ :
+ * Même mécanisme que les modules TDM et Greffe ; marche aussi avec une copie PRIVÉE du dépôt :
  *   module.json       d'où vient le module (dépôt, branche, dossier). Configuration
  *                     LOCALE : jamais dans files[], jamais écrasée par une mise à jour.
  *   module.local.php  facultatif, LOCAL aussi : le jeton GitHub du dépôt privé,
