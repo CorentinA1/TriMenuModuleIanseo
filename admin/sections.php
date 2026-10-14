@@ -1,0 +1,241 @@
+<?php
+/**
+ * admin/sections.php — Sections du menu : personnaliser le menu Modules depuis IANSEO.
+ *
+ * Réservé à l'administrateur (même règle que admin/update.php). La page :
+ *   1. détecte les modules présents dans le menu Modules : elle reconstruit le menu comme
+ *      IANSEO (get_which_menu()), mais AVANT rangement (drapeau $GLOBALS['ZZM_MENU_BRUT'],
+ *      voir menu.php, partie 1 ter) ;
+ *   2. propose les sections (titres, ordre) et, pour chaque module, sa section et sa place ;
+ *   3. enregistre le choix dans sections.local.json (lib/sections.php), qui remplace la liste
+ *      par défaut de menu.php ; « Revenir à la liste par défaut » supprime ce fichier.
+ * Elle liste aussi les dossiers installés dans Modules/Custom/.
+ */
+define('HTDOCS', dirname(__DIR__, 4));
+require_once HTDOCS . '/config.php';
+require_once dirname(__DIR__) . '/lib/sections.php';
+
+checkFullACL(AclRoot, '', AclReadWrite);
+if (trim((string) ($_SESSION['AUTH_User'] ?? '')) !== '' && empty($_SESSION['AUTH_ROOT'])) {
+    CD_redirect($CFG->ROOT_DIR . 'noAccess.php');
+    die();
+}
+
+$h = function ($v) { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); };
+if (empty($_SESSION['ZZM_SEC_TOKEN'])) $_SESSION['ZZM_SEC_TOKEN'] = bin2hex(random_bytes(16));
+$token = $_SESSION['ZZM_SEC_TOKEN'];
+$field = '<input type="hidden" name="zzm_token" value="' . $h($token) . '">';
+
+// ── Enregistrement ──────────────────────────────────────────────────────────────────────
+$msg = null;
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals($token, (string) ($_POST['zzm_token'] ?? ''))) {
+        http_response_code(403);
+        exit('Jeton de sécurité invalide : rechargez la page.');
+    }
+    if (($_POST['action'] ?? '') === 'reset') {
+        $msg = zzm_sec_reset()
+            ? ['ok', 'Sections personnalisées supprimées : le menu utilise de nouveau la liste par défaut de menu.php.']
+            : ['err', 'Impossible de supprimer sections.local.json (droits d\'écriture sur le dossier du module ?).'];
+    } else {
+        // Sections : lignes avec un titre, dans l'ordre des positions (puis de la page).
+        $rows = [];
+        foreach ((array) ($_POST['titre'] ?? []) as $i => $t) {
+            $t = trim(mb_substr(strip_tags((string) $t), 0, 40));
+            if ($t !== '') $rows[(int) $i] = ['titre' => $t, 'pos' => (int) ($_POST['pos'][$i] ?? 0), 'i' => (int) $i];
+        }
+        uasort($rows, fn($a, $b) => [$a['pos'], $a['i']] <=> [$b['pos'], $b['i']]);
+        $sections = [];
+        foreach ($rows as $r) $sections[$r['titre']] = [];   // deux lignes au même titre = une section
+
+        // Modules : section choisie (numéro de ligne) et ordre dans la section.
+        $places = [];
+        foreach ((array) ($_POST['sec'] ?? []) as $id => $i) {
+            if (!zzm_sec_valid_id((string) $id) || $i === '' || !isset($rows[(int) $i])) continue;
+            $places[$rows[(int) $i]['titre']][] = ['id' => (string) $id, 'ord' => (int) ($_POST['ord'][$id] ?? 0)];
+        }
+        foreach ($places as $titre => $list) {
+            usort($list, fn($a, $b) => [$a['ord'], $a['id']] <=> [$b['ord'], $b['id']]);
+            $sections[$titre] = array_column($list, 'id');
+        }
+        $msg = zzm_sec_save($sections)
+            ? ['ok', 'Menu enregistré : ' . count($sections) . ' section(s). Rechargez une page pour voir le menu à jour.']
+            : ['err', 'Enregistrement impossible : le serveur web ne peut pas écrire dans le dossier du module (sous Linux : chown www-data).'];
+    }
+}
+
+$PAGE_TITLE = 'Sections du menu - Personnaliser le menu';
+include $CFG->DOCUMENT_PATH . 'Common/Templates/head.php';
+
+// ── Détection : le menu Modules tel que les modules l'ont rempli, avant rangement ─────────
+// Fait après l'en-tête de la page : IANSEO a déjà affiché son menu, et ce que les modules
+// écrivent pendant la reconstruction (scripts, styles) est capturé puis jeté.
+require_once HTDOCS . '/Common/Menu.php';
+$GLOBALS['ZZM_MENU_BRUT'] = true;
+ob_start();
+$menuBrut = get_which_menu(CheckTourSession());
+ob_end_clean();
+unset($GLOBALS['ZZM_MENU_BRUT']);
+$detectes = zzm_sec_detect($menuBrut['MODS'] ?? []);
+$defaut = (array) ($GLOBALS['ZZM_SECTIONS_DEFAUT'] ?? []);
+
+$enregistre = zzm_sec_load();
+$courant = $enregistre ?? $defaut;   // sections actuellement utilisées par le menu
+
+// Lignes « Sections » : les sections actuelles, puis 2 lignes vides pour en ajouter.
+$lignes = array_keys($courant);
+$lignes[] = '';
+$lignes[] = '';
+
+// Section et ordre actuels de chaque module.
+$placeDe = [];
+foreach (array_values($courant) as $n => $ids) {
+    foreach (array_values($ids) as $o => $id) $placeDe[$id] = [$n, ($o + 1) * 10];
+}
+// Modules rangés mais absents du menu en ce moment (pas de compétition ouverte…) : on les garde.
+foreach ($placeDe as $id => $p) {
+    if (!isset($detectes[$id])) {
+        $detectes[$id] = ['id' => $id, 'label' => '', 'dossier' => strpos($id, 'dossier:') === 0 ? substr($id, 8) : '', 'cle' => strpos($id, 'dossier:') !== 0, 'absent' => true];
+    }
+}
+// Ordre d'affichage : par section, puis par ordre, puis les modules non rangés.
+uasort($detectes, function ($a, $b) use ($placeDe) {
+    $pa = $placeDe[$a['id']] ?? [PHP_INT_MAX, 0];
+    $pb = $placeDe[$b['id']] ?? [PHP_INT_MAX, 0];
+    return [$pa, strtolower($a['label'])] <=> [$pb, strtolower($b['label'])];
+});
+
+// Dossiers installés et modules du menu qu'ils fournissent.
+$dossiers = zzm_sec_folders();
+$parDossier = [];
+foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parDossier[strtolower($d['dossier'])][] = $d;
+?>
+<style>
+#zzm-sec { max-width:980px; color:#4c4e50; font-size:13px; }
+#zzm-sec h2 { color:#01367c; font-size:18px; margin:6px 0 14px; }
+#zzm-sec .card { border:1px solid #d2d4d6; border-radius:6px; background:#fff; padding:14px 16px; margin-bottom:14px; }
+#zzm-sec .card h3 { margin:0 0 10px; font-size:14px; color:#01367c; }
+#zzm-sec .msg { border-radius:6px; padding:10px 14px; margin-bottom:12px; }
+#zzm-sec .ok   { background:#eafaf0; border:1px solid #9bd3ad; color:#1e5e33; }
+#zzm-sec .err  { background:#fdecea; border:1px solid #e6a19b; color:#b3261e; }
+#zzm-sec .info { background:#f0f4ff; border:1px solid #0254a8; color:#01367c; }
+#zzm-sec table { border-collapse:collapse; width:100%; }
+#zzm-sec th, #zzm-sec td { border-bottom:1px solid #e6e7e8; padding:5px 8px; text-align:left; vertical-align:middle; }
+#zzm-sec th { background:#f7f7f7; font-size:12px; }
+#zzm-sec input[type=text] { width:260px; padding:4px 6px; }
+#zzm-sec input[type=number] { width:60px; padding:4px 6px; }
+#zzm-sec select { padding:3px 4px; min-width:180px; }
+#zzm-sec .sub { color:#7d8183; font-size:12px; }
+#zzm-sec code { font-size:12px; }
+#zzm-sec tr.absent td { color:#9a9c9e; }
+#zzm-sec button { border-radius:6px; cursor:pointer; padding:8px 18px; font-size:13px; font-weight:600; }
+#zzm-sec button.primary { background:#0254a8; border:1px solid #0254a8; color:#fff; }
+#zzm-sec button.ghost { background:#fff; border:1px solid #b3261e; color:#b3261e; }
+</style>
+
+<div id="zzm-sec">
+    <h2>Sections du menu — Personnaliser le menu</h2>
+
+    <?php if ($msg): ?><div class="msg <?= $msg[0] ?>"><?= $h($msg[1]) ?></div><?php endif; ?>
+
+    <div class="msg info">
+        Rangez les modules du menu <b>Modules</b> en sections : chaque section s'affiche en bas du menu, avec un trait et son
+        titre. Un module « à sa place » reste en haut du menu, là où IANSEO le met.<br>
+        Menu actuel : <b><?= $enregistre !== null ? 'sections enregistrées sur ce serveur' : 'liste par défaut de menu.php' ?></b>.
+        <?php if (!CheckTourSession()): ?>
+            <br>Aucune compétition ouverte : les modules qui n'apparaissent qu'avec une compétition (TDM, Greffe…) ne sont pas
+            détectés. Ouvrez une compétition pour les voir tous ; ceux déjà rangés sont gardés.
+        <?php endif; ?>
+    </div>
+
+    <form method="post">
+        <?= $field ?><input type="hidden" name="action" value="save">
+
+        <div class="card">
+            <h3>Sections</h3>
+            <table>
+                <tr><th style="width:80px">Position</th><th>Titre</th></tr>
+                <?php foreach ($lignes as $n => $titre): ?>
+                <tr>
+                    <td><input type="number" name="pos[<?= $n ?>]" value="<?= ($n + 1) * 10 ?>"></td>
+                    <td><input type="text" name="titre[<?= $n ?>]" value="<?= $h($titre) ?>" maxlength="40" data-n="<?= $n ?>"
+                               placeholder="<?= $titre === '' ? 'Nouvelle section (facultatif)' : '' ?>"></td>
+                </tr>
+                <?php endforeach; ?>
+            </table>
+            <p class="sub" style="margin:8px 0 0">Les sections s'affichent par position croissante. Pour supprimer une section,
+                videz son titre : ses modules retournent à leur place.</p>
+        </div>
+
+        <div class="card">
+            <h3>Modules du menu</h3>
+            <?php if (!$detectes): ?>
+                <p class="sub">Aucun module détecté dans le menu Modules.</p>
+            <?php else: ?>
+            <table>
+                <tr><th>Module (tel qu'affiché)</th><th>Dossier</th><th>Désigné par</th><th>Section</th><th style="width:80px">Ordre</th></tr>
+                <?php foreach ($detectes as $d):
+                    $p = $placeDe[$d['id']] ?? null; ?>
+                <tr<?= !empty($d['absent']) ? ' class="absent"' : '' ?>>
+                    <td><?= !empty($d['absent']) ? '<i>non affiché en ce moment</i>' : $h($d['label']) ?></td>
+                    <td><?= $d['dossier'] !== '' ? '<code>' . $h($d['dossier']) . '</code>' : '—' ?></td>
+                    <td><code><?= $h($d['id']) ?></code> <span class="sub"><?= $d['cle'] ? 'clé de menu' : 'dossier' ?></span></td>
+                    <td><select name="sec[<?= $h($d['id']) ?>]" class="zzm-sec-choix">
+                        <option value="">— à sa place —</option>
+                        <?php foreach ($lignes as $n => $titre): ?>
+                            <option value="<?= $n ?>"<?= $p && $p[0] === $n ? ' selected' : '' ?>><?= $h($titre !== '' ? $titre : 'Section ' . ($n + 1) . ' (sans titre)') ?></option>
+                        <?php endforeach; ?>
+                    </select></td>
+                    <td><input type="number" name="ord[<?= $h($d['id']) ?>]" value="<?= $p ? $p[1] : 10 ?>"></td>
+                </tr>
+                <?php endforeach; ?>
+            </table>
+            <p class="sub" style="margin:8px 0 0">Dans une section, les modules s'affichent par ordre croissant. Une section sans
+                module affiché n'apparaît pas.</p>
+            <?php endif; ?>
+            <div style="margin-top:12px"><button type="submit" class="primary">Enregistrer le menu</button></div>
+        </div>
+    </form>
+
+    <?php if ($enregistre !== null): ?>
+    <form method="post" class="card" onsubmit="return confirm('Supprimer les sections enregistrées et revenir à la liste par défaut de menu.php ?');">
+        <?= $field ?><input type="hidden" name="action" value="reset">
+        <h3>Revenir à la liste par défaut</h3>
+        <p class="sub" style="margin:0 0 10px">Supprime les sections enregistrées sur ce serveur (<code>sections.local.json</code>) :
+            le menu reprend la liste écrite dans <code>menu.php</code>.</p>
+        <button type="submit" class="ghost">Revenir à la liste par défaut</button>
+    </form>
+    <?php endif; ?>
+
+    <div class="card">
+        <h3>Dossiers installés dans Modules/Custom</h3>
+        <table>
+            <tr><th>Dossier</th><th>Version</th><th>Dans le menu Modules</th></tr>
+            <?php foreach ($dossiers as $nom => $info):
+                $mods = $parDossier[strtolower($nom)] ?? []; ?>
+            <tr>
+                <td><code><?= $h($nom) ?></code></td>
+                <td><?= $info['version'] !== '' ? $h($info['version']) : '—' ?></td>
+                <td><?php if ($mods): ?>
+                        <?= implode(', ', array_map(fn($d) => $h($d['label']) . ' <span class="sub">(' . $h($d['id']) . ')</span>', $mods)) ?>
+                    <?php elseif (!$info['menu']): ?>
+                        <span class="sub">pas de menu.php : bibliothèque ou pages sans entrée dans le menu</span>
+                    <?php else: ?>
+                        <span class="sub">rien dans le menu Modules en ce moment (autre menu, compétition fermée ou droits)</span>
+                    <?php endif; ?></td>
+            </tr>
+            <?php endforeach; ?>
+        </table>
+    </div>
+</div>
+
+<script>
+// Les listes « Section » suivent les titres tapés, sans attendre l'enregistrement.
+document.querySelectorAll('#zzm-sec input[name^="titre["]').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+        var n = inp.dataset.n, t = inp.value.trim() || ('Section ' + (+n + 1) + ' (sans titre)');
+        document.querySelectorAll('#zzm-sec select.zzm-sec-choix option[value="' + n + '"]').forEach(function (o) { o.textContent = t; });
+    });
+});
+</script>
+<?php include $CFG->DOCUMENT_PATH . 'Common/Templates/tail.php'; ?>

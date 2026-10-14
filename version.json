@@ -1,9 +1,11 @@
 {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "date": "2026-10-14",
-    "notes": "1.0.0 — Première version : modules rangés en sections dans le menu Modules (liste dans menu.php, par clé de menu ou par dossier) ; mise à jour depuis IANSEO à partir d’un dépôt GitHub privé (jeton dans module.local.php).",
+    "notes": "1.1.0 — Page « Personnaliser le menu » (Modules → Sections du menu) : détection des modules installés et de leurs entrées dans le menu, choix des sections (titres, ordre) et de la place de chaque module depuis IANSEO, enregistré sur le serveur (sections.local.json, gardé par les mises à jour) ; retour possible à la liste par défaut de menu.php ; liste des dossiers de Modules/Custom. 1.0.0 — Première version : modules rangés en sections dans le menu Modules (liste dans menu.php, par clé de menu ou par dossier) ; mise à jour depuis IANSEO à partir d’un dépôt GitHub privé (jeton dans module.local.php).",
     "files": [
         "menu.php",
+        "lib/sections.php",
+        "admin/sections.php",
         "lib/update.php",
         "admin/update.php",
         "module.local.example.php",

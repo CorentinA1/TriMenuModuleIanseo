@@ -1,5 +1,14 @@
 # Nouveautés de chaque version
 
+## 1.1.0
+
+- **Personnaliser le menu depuis IANSEO** (Modules → Sections du menu → Personnaliser le menu, administrateur) :
+  - les modules du menu Modules sont **détectés** automatiquement, avec leur dossier ;
+  - on choisit les **sections** (titre, position) et, pour chaque module, sa section et sa place ;
+  - le choix est enregistré sur le serveur (`sections.local.json`), gardé par les mises à jour, et remplace la liste
+    par défaut de `menu.php` ; un bouton y revient ;
+  - la liste des **dossiers installés** dans `Modules/Custom/` (version, entrée dans le menu).
+
 ## 1.0.0
 
 Première version :

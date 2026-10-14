@@ -28,7 +28,11 @@
  * Modules/Custom/, donc il reste en place. Pour revenir au menu d'origine : supprimer ce dossier.
  */
 
-// ═══ 1. LES SECTIONS : la seule partie à modifier ════════════════════════════════════
+// ═══ 1. LES SECTIONS PAR DÉFAUT ══════════════════════════════════════════════════════
+//
+// Depuis la version 1.1.0, les sections se choisissent dans IANSEO : Modules → Sections du menu
+// → Personnaliser le menu. Ce choix est enregistré dans sections.local.json (propre à ce serveur)
+// et REMPLACE la liste ci-dessous, qui ne sert que tant que rien n'a été enregistré (partie 1 ter).
 //
 // Une ligne par section :  'Titre affiché' => [modules de la section, dans l'ordre voulu],
 // Les sections s'affichent dans l'ordre des lignes. Un module se désigne de deux façons :
@@ -82,9 +86,26 @@ if (subFeatureAcl($acl, AclRoot, '') >= AclReadWrite
     && (empty($_SESSION['AUTH_User']) || !empty($_SESSION['AUTH_ROOT']))) {
     $ret['MODS']['MENUSECTIONS'] = [
         'Sections du menu',
+        'Personnaliser le menu|' . $CFG->ROOT_DIR . 'Modules/Custom/' . basename(__DIR__) . '/admin/sections.php',
         'Mise à jour du module|' . $CFG->ROOT_DIR . 'Modules/Custom/' . basename(__DIR__) . '/admin/update.php',
     ];
 }
+
+// ═══ 1 ter. LES SECTIONS CHOISIES DANS IANSEO ════════════════════════════════════════
+//
+// lib/sections.php lit sections.local.json, écrit par la page « Personnaliser le menu ».
+// S'il existe, il remplace la liste par défaut de la partie 1.
+//
+// La page « Personnaliser le menu » a besoin du menu tel que les modules l'ont rempli, AVANT
+// rangement, pour détecter les modules installés : elle met alors $GLOBALS['ZZM_MENU_BRUT']
+// à true, et ce fichier s'arrête ici (l'entrée « Sections du menu » ci-dessus est déjà ajoutée).
+require_once __DIR__ . '/lib/sections.php';
+if (!empty($GLOBALS['ZZM_MENU_BRUT'])) {
+    $GLOBALS['ZZM_SECTIONS_DEFAUT'] = $mesSections;   // la page affiche aussi la liste par défaut
+    return;
+}
+$mesChoix = zzm_sec_load();
+if ($mesChoix !== null) $mesSections = $mesChoix;
 
 // ═══ 2. FONCTION UTILE ═════════════════════════════════════════════════════════════
 //
@@ -110,11 +131,12 @@ foreach ($mesSections as $mesTitre => $mesCles) {
     $mesTrouves = [];
     foreach ($mesCles as $mesCle) {
         if (strpos($mesCle, 'dossier:') === 0) {
-            // Module désigné par son dossier : on parcourt tout le menu (sauf la case 0, le titre
-            // « Modules ») et on prend chaque entrée qui ouvre une page de ce dossier.
+            // Module désigné par son dossier : on parcourt les lignes SANS clé du menu (les sous-menus
+            // ont une clé et se désignent par elle ; la case 0 est le titre « Modules ») et on prend
+            // chaque ligne qui ouvre une page de ce dossier.
             $mesDossier = substr($mesCle, strlen('dossier:'));
             foreach ($ret['MODS'] as $k => $e) {
-                if ($k !== 0 && $mesDansDossier($e, $mesDossier)) {
+                if (is_int($k) && $k !== 0 && $mesDansDossier($e, $mesDossier)) {
                     $mesTrouves[] = [$k, $e];
                     unset($ret['MODS'][$k]);
                 }
@@ -132,8 +154,9 @@ foreach ($mesSections as $mesTitre => $mesCles) {
     // 3c. On remet les entrées à la fin du menu : un trait, le titre de la section, puis les modules.
     //     Le titre n'a pas d'adresse (pas de « | ») : IANSEO en fait un lien vers « #url », qui ne
     //     mène nulle part ; le style l'affiche en gras, un peu pâle, sans curseur de lien.
+    //     Il est échappé (htmlspecialchars) : il peut venir de la page « Personnaliser le menu ».
     $ret['MODS'][] = MENU_DIVIDER;
-    $ret['MODS'][] = '<span style="font-weight:bold;opacity:.75;cursor:default">' . $mesTitre . '</span>';
+    $ret['MODS'][] = '<span style="font-weight:bold;opacity:.75;cursor:default">' . htmlspecialchars((string) $mesTitre, ENT_QUOTES, 'UTF-8') . '</span>';
     foreach ($mesTrouves as [$k, $e]) {
         // Un sous-menu reprend sa clé (d'autres modules peuvent s'en servir) ; une ligne simple
         // reçoit un nouveau numéro, en fin de menu.
@@ -161,4 +184,4 @@ foreach ($mesListe as [$k, $e]) {
 
 // ═══ 5. MÉNAGE ═════════════════════════════════════════════════════════════════════
 // On efface nos variables pour ne rien laisser dans le code d'IANSEO qui nous a inclus.
-unset($mesSections, $mesDansDossier, $mesTitre, $mesCles, $mesTrouves, $mesCle, $mesDossier, $mesListe, $k, $e);
+unset($mesSections, $mesChoix, $mesDansDossier, $mesTitre, $mesCles, $mesTrouves, $mesCle, $mesDossier, $mesListe, $k, $e);

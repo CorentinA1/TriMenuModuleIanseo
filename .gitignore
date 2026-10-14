@@ -1,2 +1,3 @@
-# Configuration locale (jeton GitHub) : jamais dans le dépôt.
+# Configuration locale : jamais dans le dépôt.
 module.local.php
+sections.local.json

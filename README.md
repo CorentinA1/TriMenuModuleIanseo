@@ -1,6 +1,6 @@
 # Sections du menu — IANSEO
 
-**Version 1.0.0**
+**Version 1.1.0**
 
 Range les modules installés en **sections** dans le menu **Modules** d'IANSEO : chaque section a un trait et un
 titre, en bas du menu (« Mes modules », « Outils », « FFTA », « Autre »…). Il ne modifie ni IANSEO ni les autres
@@ -9,63 +9,56 @@ modules, et n'enregistre rien en base.
 Le dossier doit s'appeler **`ZZ_MES_MODULES`** : IANSEO lit les menus des modules par ordre alphabétique, et ce
 module doit passer en dernier.
 
-## Choisir les sections
+## Personnaliser le menu depuis IANSEO
 
-Tout se règle dans la liste `$mesSections` en haut de [menu.php](menu.php), commentée module par module :
+**Modules → Sections du menu → Personnaliser le menu** (administrateur) :
+- les modules présents dans le menu Modules sont **détectés** automatiquement, avec leur dossier ;
+- **Sections** : titres et positions ; une ligne vide permet d'en ajouter une, un titre vidé la supprime ;
+- **Modules du menu** : pour chaque module, sa section (ou « à sa place », en haut du menu) et son ordre ;
+- **Dossiers installés** : tous les dossiers de `Modules/Custom/`, avec leur version et leur entrée dans le menu.
 
-```php
-$mesSections = [
-    'Mes modules' => ['TDM', 'Greffe', 'MENUSECTIONS'],
-    'FFTA'        => ['SFA', 'TNM', 'POULES'],
-    'Autre'       => ['dossier:aide'],
-];
+Ouvrez une compétition avant : certains modules (TDM, Greffe…) n'apparaissent dans le menu qu'avec une compétition.
+Les modules déjà rangés mais absents en ce moment sont gardés.
+
+Le choix est enregistré sur le serveur, dans `sections.local.json` : propre à ce serveur, jamais envoyé sur GitHub,
+jamais remplacé par une mise à jour. **Revenir à la liste par défaut** supprime ce fichier.
+
+## Liste par défaut (menu.php)
+
+Tant que rien n'est enregistré depuis IANSEO, le menu suit la liste `$mesSections` en haut de [menu.php](menu.php),
+commentée module par module. Un module y est désigné par sa **clé** de menu (`$ret['MODS']['TDM']` dans son menu.php
+→ `'TDM'`) ou, s'il n'a pas de clé, par son **dossier** (`'dossier:aide'` → les lignes du menu qui ouvrent une page
+de `Modules/Custom/aide/`).
+
+## Installation
+
+Dans le dossier `Modules/Custom` d'IANSEO (sous Docker : `docker exec -it <conteneur> bash` d'abord) :
+
+```bash
+wget https://github.com/CorentinA1/TriMenuModuleIanseo/archive/refs/heads/main.tar.gz
+tar xzf main.tar.gz && mv TriMenuModuleIanseo-main ZZ_MES_MODULES && rm main.tar.gz
+chown -R www-data:www-data ZZ_MES_MODULES
 ```
 
-- un module se désigne par sa **clé** de menu (`$ret['MODS']['TDM']` dans son menu.php → `'TDM'`), ou par son
-  **dossier** s'il n'a pas de clé (`'dossier:aide'` → les pages de `Modules/Custom/aide/`) ;
-- un module absent est ignoré, une section vide n'apparaît pas, un module rangé nulle part reste en haut du menu.
+Le `chown` permet à IANSEO d'écrire dans le dossier (mises à jour, menu enregistré). Ne pas installer avec
+`git clone` : la page de mise à jour refuse les dossiers gérés par Git.
 
-La liste vient du dépôt : modifiez-la dans le dépôt, publiez, puis mettez à jour chaque serveur. Une modification
-faite directement sur un serveur serait remplacée à la mise à jour suivante.
-
-## Installation (ordinateur ou VPS)
-
-1. Sur GitHub (connecté), télécharger le ZIP de la version (**Releases**, ou **Code → Download ZIP**).
-2. Le décompresser dans `Modules/Custom/` et nommer le dossier `ZZ_MES_MODULES`
-   (`…/Modules/Custom/ZZ_MES_MODULES/menu.php`).
-3. Sous Linux, donner le dossier au serveur web pour les mises à jour :
-   `sudo chown -R www-data:www-data ZZ_MES_MODULES`.
-4. Renseigner le dépôt et le jeton (ci-dessous).
-
-Ne pas installer avec `git clone` sur le serveur : la page de mise à jour refuse les dossiers gérés par Git
-(utilisez alors `git pull`).
-
-## Mise à jour depuis IANSEO (dépôt privé)
+## Mise à jour
 
 **Modules → Sections du menu → Mise à jour du module** (administrateur) : « Vérifier les mises à jour », puis
-« Mettre à jour ». Tous les fichiers sont téléchargés avant d'en remplacer un seul, depuis le **tag de la version**
-(`v1.0.1`…).
+« Mettre à jour ». Tous les fichiers sont téléchargés avant d'en remplacer un seul, depuis le **tag de la version**.
+Le menu enregistré (`sections.local.json`) et la configuration (`module.json`, `module.local.php`) sont gardés.
 
-Le dépôt étant privé, GitHub demande un **jeton** :
-
-1. **Dépôt** : déjà renseigné dans `module.json` (`https://github.com/CorentinA1/TriMenuModuleIanseo`).
-2. **Jeton** : sur GitHub, *Settings → Developer settings → Personal access tokens → Fine-grained tokens →
-   Generate new token* :
-   - *Repository access* : **Only select repositories** → ce dépôt seulement ;
-   - *Permissions → Repository permissions → Contents* : **Read-only** (rien d'autre) ;
-   - une date d'expiration (à renouveler : la page de mise à jour signale un jeton refusé).
-3. **Sur chaque serveur** : copier `module.local.example.php` en `module.local.php` et y coller le jeton.
-   La page de mise à jour indique « Jeton GitHub : renseigné ».
-
-`module.local.php` est un fichier PHP : le serveur web l'exécute sans rien afficher, le jeton ne peut donc pas être
-lu depuis un navigateur. **Ne jamais mettre le jeton dans `module.json`**, qui se lit à son adresse web. Il n'est
-jamais envoyé sur GitHub (`.gitignore`) ni remplacé par une mise à jour.
+**Dépôt privé** (facultatif) : si le dépôt redevient privé, GitHub demande un jeton. Créer un jeton *fine-grained*
+(ce dépôt seulement, *Contents : Read-only*), copier `module.local.example.php` en `module.local.php` et y coller le
+jeton. Ce fichier PHP ne se lit pas depuis un navigateur ; ne jamais mettre le jeton dans `module.json`, lisible à son
+adresse web.
 
 ## Publier une nouvelle version
 
-1. Dans `version.json` : la version, la date, les notes (la nouvelle version en tête : « 1.0.1 — … 1.0.0 — … ») ;
-   `files` = tous les fichiers du module, sauf `module.json` et `module.local.php`.
-2. Commit, puis tag `v1.0.1` poussé sur GitHub (`git tag v1.0.1 && git push origin main v1.0.1`).
+1. `version.json` : version, date, notes (la nouvelle version en tête : « 1.1.1 — … 1.1.0 — … ») ; `files` = tous les
+   fichiers du module, sauf `module.json`, `module.local.php` et `sections.local.json`.
+2. Commit, puis tag poussé : `git tag v1.1.1 && git push origin main v1.1.1`.
 3. Sur chaque serveur : **Vérifier les mises à jour → Mettre à jour**.
 
 ## Désinstallation
