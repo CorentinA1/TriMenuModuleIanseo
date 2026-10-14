@@ -15,6 +15,18 @@ En haut de la page, **État du module** :
   menu, pour pouvoir réactiver.
 - **Réactiver le module** : le menu est de nouveau rangé en sections, comme avant.
 
+## Masquer des modules
+
+Dans le tableau **Modules du menu**, la colonne **Masquer** retire un module du menu Modules, pour tous les
+utilisateurs, dès la page suivante (bouton **Enregistrer le menu**). Il n'est **pas désinstallé** : ses pages restent
+accessibles par leur adresse, et il revient dès qu'on décoche la case. On peut en masquer plusieurs.
+
+- Ce module-ci (« Sections du menu ») ne peut pas être masqué : sans lui, plus moyen de revenir sur le choix.
+- Un module qui affiche quelque chose en dehors du menu (la barre du TDM sur toutes les pages, par exemple) continue
+  de le faire : seul son entrée de menu disparaît.
+- **Désactiver** le module (plus haut) rend aussi les modules masqués : le menu reprend sa disposition d'origine.
+- Le choix est gardé sur le serveur (`masques.local.json`), et par les mises à jour.
+
 ## Les sections
 
 La page a trois parties :
@@ -41,7 +53,7 @@ commentée pas à pas :
 
 ```php
 $mesSections = [
-    'Mes modules' => ['TDM', 'Greffe', 'MENUSECTIONS'],
+    'Mes modules' => ['TDM', 'Greffe', 'EQUIPE', 'AIDEDEV', 'MENUSECTIONS'],
     'Autre'       => ['dossier:aide'],
 ];
 ```

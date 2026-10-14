@@ -8,7 +8,8 @@
  *      voir menu.php, partie 1 ter) ;
  *   2. propose les sections (titres, ordre) et, pour chaque module, sa section et sa place ;
  *   3. enregistre le choix dans sections.local.json (lib/sections.php), qui remplace la liste
- *      par défaut de menu.php ; « Revenir à la liste par défaut » supprime ce fichier.
+ *      par défaut de menu.php ; « Revenir à la liste par défaut » supprime ce fichier ;
+ *   4. enregistre les modules masqués (colonne « Masquer ») dans masques.local.json.
  * Elle liste aussi les dossiers installés dans Modules/Custom/.
  */
 define('HTDOCS', dirname(__DIR__, 4));
@@ -64,8 +65,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             usort($list, fn($a, $b) => [$a['ord'], $a['id']] <=> [$b['ord'], $b['id']]);
             $sections[$titre] = array_column($list, 'id');
         }
-        $msg = zzm_sec_save($sections)
-            ? ['ok', 'Menu enregistré : ' . count($sections) . ' section(s). Rechargez une page pour voir le menu à jour.']
+        // Modules masqués : cases cochées de la colonne « Masquer » (ce module-ci est toujours écarté).
+        $masques = array_keys(array_filter((array) ($_POST['hide'] ?? [])));
+        $okMasques = zzm_sec_hidden_save(array_map('strval', $masques));
+        $nbMasques = count(zzm_sec_hidden_load());
+        $msg = zzm_sec_save($sections) && $okMasques
+            ? ['ok', 'Menu enregistré : ' . count($sections) . ' section(s), ' . $nbMasques . ' module(s) masqué(s). Rechargez une page pour voir le menu à jour.']
             : ['err', 'Enregistrement impossible : le serveur web ne peut pas écrire dans le dossier du module (sous Linux : chown www-data).'];
     }
 }
@@ -86,6 +91,7 @@ $detectes = zzm_sec_detect($menuBrut['MODS'] ?? []);
 $defaut = (array) ($GLOBALS['ZZM_SECTIONS_DEFAUT'] ?? []);
 
 $enregistre = zzm_sec_load();
+$masques = array_flip(zzm_sec_hidden_load());
 $courant = $enregistre ?? $defaut;   // sections actuellement utilisées par le menu
 
 // Lignes « Sections » : les sections actuelles, puis 2 lignes vides pour en ajouter.
@@ -100,6 +106,12 @@ foreach (array_values($courant) as $n => $ids) {
 }
 // Modules rangés mais absents du menu en ce moment (pas de compétition ouverte…) : on les garde.
 foreach ($placeDe as $id => $p) {
+    if (!isset($detectes[$id])) {
+        $detectes[$id] = ['id' => $id, 'label' => '', 'dossier' => strpos($id, 'dossier:') === 0 ? substr($id, 8) : '', 'cle' => strpos($id, 'dossier:') !== 0, 'absent' => true];
+    }
+}
+// Modules masqués mais absents du menu en ce moment : on les garde aussi (sinon l'enregistrement les démasquerait).
+foreach ($masques as $id => $x) {
     if (!isset($detectes[$id])) {
         $detectes[$id] = ['id' => $id, 'label' => '', 'dossier' => strpos($id, 'dossier:') === 0 ? substr($id, 8) : '', 'cle' => strpos($id, 'dossier:') !== 0, 'absent' => true];
     }
@@ -196,7 +208,7 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
                 <p class="sub">Aucun module détecté dans le menu Modules.</p>
             <?php else: ?>
             <table>
-                <tr><th>Module (tel qu'affiché)</th><th>Dossier</th><th>Désigné par</th><th>Section</th><th style="width:80px">Ordre</th></tr>
+                <tr><th>Module (tel qu'affiché)</th><th>Dossier</th><th>Désigné par</th><th>Section</th><th style="width:80px">Ordre</th><th>Masquer</th></tr>
                 <?php foreach ($detectes as $d):
                     $p = $placeDe[$d['id']] ?? null; ?>
                 <tr<?= !empty($d['absent']) ? ' class="absent"' : '' ?>>
@@ -210,11 +222,18 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
                         <?php endforeach; ?>
                     </select></td>
                     <td><input type="number" name="ord[<?= $h($d['id']) ?>]" value="<?= $p ? $p[1] : 10 ?>"></td>
+                    <td><?php if (zzm_sec_is_self($d['id']) || ($d['dossier'] !== '' && strcasecmp($d['dossier'], basename(dirname(__DIR__))) === 0)): ?>
+                            <span class="sub" title="Sans lui, plus moyen de gérer le menu">jamais</span>
+                        <?php else: ?>
+                            <label><input type="checkbox" name="hide[<?= $h($d['id']) ?>]" value="1"<?= isset($masques[$d['id']]) ? ' checked' : '' ?>> masqué</label>
+                        <?php endif; ?></td>
                 </tr>
                 <?php endforeach; ?>
             </table>
             <p class="sub" style="margin:8px 0 0">Dans une section, les modules s'affichent par ordre croissant. Une section sans
-                module affiché n'apparaît pas.</p>
+                module affiché n'apparaît pas.<br><b>Masquer</b> retire le module du menu Modules, sans le désinstaller : ses pages
+                restent accessibles par leur adresse, et il revient dès qu'on décoche la case. Un module qui affiche aussi
+                quelque chose en dehors du menu (la barre du TDM, par exemple) continue de le faire. Ce module-ci ne peut pas être masqué.</p>
             <?php endif; ?>
             <div style="margin-top:12px"><button type="submit" class="primary">Enregistrer le menu</button></div>
         </div>

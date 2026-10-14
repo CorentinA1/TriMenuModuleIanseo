@@ -3,15 +3,21 @@
 Il faut une installation IANSEO qui fonctionne. Lisez d'abord [À lire avant d'utiliser le module](AVERTISSEMENT.md) :
 module indépendant d'IANSEO, sans garantie.
 
-Le module doit se trouver dans `Modules/Custom/ZZ_MES_MODULES`. Le nom du dossier compte : IANSEO lit les menus des
+Le module doit se trouver dans `Modules/Custom/ZZ_MENUSECTIONS`. Le nom du dossier compte : IANSEO lit les menus des
 modules par ordre alphabétique, et celui-ci doit passer **en dernier**, une fois que tous les autres ont rempli le menu.
+
+**Ancien nom `ZZ_MES_MODULES`** (versions 1.0 à 1.2) : il reste accepté, le module fonctionne sous les deux noms
+(il passe toujours en dernier). Pour renommer une installation existante : supprimer d'abord tout dossier
+`ZZ_MENUSECTIONS` vide, puis renommer `ZZ_MES_MODULES` en `ZZ_MENUSECTIONS` (sous Linux :
+`mv ZZ_MES_MODULES ZZ_MENUSECTIONS`). Les fichiers locaux (`sections.local.json`, `masques.local.json`…) suivent
+le dossier. Ne jamais garder les deux dossiers : le menu serait rangé deux fois.
 `Modules/Custom/` est le seul dossier que les mises à jour d'IANSEO ne réécrivent pas.
 
 ## Windows
 
 1. Sur GitHub, **Code → Download ZIP**.
 2. Le décompresser dans `C:\ianseo\htdocs\Modules\Custom\` et renommer le dossier `TriMenuModuleIanseo-main` en
-   `ZZ_MES_MODULES`, ce qui donne `C:\ianseo\htdocs\Modules\Custom\ZZ_MES_MODULES\menu.php`.
+   `ZZ_MENUSECTIONS`, ce qui donne `C:\ianseo\htdocs\Modules\Custom\ZZ_MENUSECTIONS\menu.php`.
 
 ## Linux (ligne de commande)
 
@@ -21,8 +27,8 @@ Docker, ouvrir d'abord un terminal dans le conteneur (`docker exec -it <conteneu
 ```bash
 cd /var/www/html/ianseo/Modules/Custom
 wget https://github.com/CorentinA1/TriMenuModuleIanseo/archive/refs/heads/main.tar.gz
-tar xzf main.tar.gz && mv TriMenuModuleIanseo-main ZZ_MES_MODULES && rm main.tar.gz
-chown -R www-data:www-data ZZ_MES_MODULES   # pour les mises à jour et le menu enregistré depuis IANSEO
+tar xzf main.tar.gz && mv TriMenuModuleIanseo-main ZZ_MENUSECTIONS && rm main.tar.gz
+chown -R www-data:www-data ZZ_MENUSECTIONS   # pour les mises à jour et le menu enregistré depuis IANSEO
 ```
 
 Si `wget` manque : `curl -L -o main.tar.gz <même adresse>`. Ne pas installer avec `git clone` : la page de mise à
@@ -51,7 +57,7 @@ se lit pas depuis un navigateur ; ne jamais mettre le jeton dans `module.json`, 
 
 ## Désinstallation
 
-Supprimer le dossier `ZZ_MES_MODULES` : le menu Modules reprend son ordre d'origine. Le module n'a rien enregistré
+Supprimer le dossier `ZZ_MENUSECTIONS` : le menu Modules reprend son ordre d'origine. Le module n'a rien enregistré
 en base.
 
 ---

@@ -1,5 +1,12 @@
 # Nouveautés de chaque version
 
+## 1.3.0
+
+- **Masquer des modules** (page « Personnaliser le menu », colonne « Masquer ») : retire un ou plusieurs modules du
+  menu Modules, sans les désinstaller ; ils reviennent en décochant la case. Ce module-ci ne peut pas être masqué.
+- **Nouveau nom de dossier : `ZZ_MENUSECTIONS`** (l'ancien, `ZZ_MES_MODULES`, reste accepté : voir l'installation).
+- Liste par défaut : ajout des modules Équipes (`EQUIPE`) et Aide au développement (`AIDEDEV`) dans « Mes modules ».
+
 ## 1.2.0
 
 - **Désactiver / réactiver** (page « Personnaliser le menu », en haut) : désactiver rend au menu Modules la disposition

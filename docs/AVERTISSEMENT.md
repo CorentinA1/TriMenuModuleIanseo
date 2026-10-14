@@ -17,7 +17,7 @@ personne n'est tenu de répondre aux questions, de corriger un défaut ou d'assu
 Il s'exécute sur toutes les pages d'IANSEO, au moment où le menu est construit. Un défaut peut désorganiser le menu
 Modules, voire empêcher l'affichage des pages. Une mise à jour d'IANSEO peut aussi changer la façon dont le menu est
 construit. En cas de problème : **Désactiver** (page « Personnaliser le menu ») rend à IANSEO son menu d'origine ; si la
-page ne s'ouvre plus, supprimer le dossier `ZZ_MES_MODULES` fait de même.
+page ne s'ouvre plus, supprimer le dossier `ZZ_MENUSECTIONS` fait de même.
 
 Le module n'écrit rien dans la base de données : les compétitions ne sont pas concernées.
 

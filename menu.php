@@ -1,6 +1,7 @@
 <?php
 /**
- * ZZ_MES_MODULES/menu.php — range les modules en sections dans le menu « Modules » d'IANSEO.
+ * ZZ_MENUSECTIONS/menu.php — range les modules en sections dans le menu « Modules » d'IANSEO,
+ * et masque les modules choisis.
  *
  * ═══ COMMENT IANSEO CONSTRUIT LE MENU « MODULES » ═══════════════════════════════════
  *
@@ -21,6 +22,7 @@
  *
  * Le dossier s'appelle « ZZ_… » pour être inclus EN DERNIER (ordre alphabétique) : à ce
  * moment, tous les autres modules ont déjà ajouté leurs entrées. Ce fichier :
+ *   0. retire du menu les modules masqués (page « Personnaliser le menu ») ;
  *   1. retire du menu les entrées de chaque section ;
  *   2. les remet à la fin du menu, section par section, chacune après un trait et son titre ;
  *   3. supprime les traits en double laissés par les entrées déplacées.
@@ -52,8 +54,10 @@ $mesSections = [
     // Mes modules (dépôts GitHub CorentinA1) :
     //   TDM          = Trophée des Mixtes           → Modules/Custom/TDM/menu.php        ($ret['MODS']['TDM'])
     //   Greffe       = Greffe, frais d'inscription  → Modules/Custom/ENGAGEMENT/menu.php ($ret['MODS']['Greffe'])
+    //   EQUIPE       = Équipes (assistant)          → Modules/Custom/EQUIPE/menu.php     ($ret['MODS']['EQUIPE'])
+    //   AIDEDEV      = Aide au développement        → Modules/Custom/AIDEDEV/menu.php    ($ret['MODS']['AIDEDEV'])
     //   MENUSECTIONS = ce module-ci (sa page de mise à jour) → plus bas, partie 1 bis
-    'Mes modules' => ['TDM', 'Greffe', 'MENUSECTIONS'],
+    'Mes modules' => ['TDM', 'Greffe', 'EQUIPE', 'AIDEDEV', 'MENUSECTIONS'],
 
     // Outils :
     //   EXPORTLISTE = Export liste            → Modules/Custom/EXPORT_LISTE/menu.php
@@ -128,6 +132,23 @@ $mesDansDossier = function ($entree, $dossier) use (&$mesDansDossier) {
     }
     return is_string($entree) && stripos($entree, '/Modules/Custom/' . $dossier . '/') !== false;
 };
+
+// ═══ 2 bis. MODULES MASQUÉS ════════════════════════════════════════════════════════
+//
+// Choisis dans « Personnaliser le menu » (fichier masques.local.json, lib/sections.php) : leurs entrées
+// sont retirées du menu, avant le rangement. Le module reste installé, ses pages restent accessibles
+// par leur adresse. Ce module-ci n'est jamais masqué (zzm_sec_hidden_load() l'écarte).
+foreach (zzm_sec_hidden_load() as $mesCle) {
+    if (strpos($mesCle, 'dossier:') === 0) {
+        $mesDossier = substr($mesCle, strlen('dossier:'));
+        foreach ($ret['MODS'] as $k => $e) {
+            if (is_int($k) && $k !== 0 && $mesDansDossier($e, $mesDossier)) unset($ret['MODS'][$k]);
+        }
+    } else {
+        unset($ret['MODS'][$mesCle]);
+    }
+}
+
 
 // ═══ 3. DÉPLACEMENT DES MODULES, SECTION PAR SECTION ═══════════════════════════════
 foreach ($mesSections as $mesTitre => $mesCles) {

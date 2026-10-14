@@ -90,6 +90,53 @@ function zzm_sec_set_disabled($off)
     return is_file($f) || @file_put_contents($f, "Rangement du menu désactivé depuis IANSEO (Sections du menu).\n") !== false;
 }
 
+// ── Modules masqués ──────────────────────────────────────────────────────────────────────
+// Fichier LOCAL masques.local.json (comme sections.local.json) : liste d'identifiants
+// (clé de menu ou « dossier:nom ») dont les entrées sont retirées du menu Modules. Le module
+// reste installé et ses pages restent accessibles par leur adresse : seul le menu change.
+// Ce module-ci (clé MENUSECTIONS, ou son propre dossier) ne peut jamais être masqué : sans lui,
+// plus moyen de revenir sur le choix.
+
+/** Fichier des modules masqués. */
+function zzm_sec_hidden_file()
+{
+    return dirname(__DIR__) . '/masques.local.json';
+}
+
+/** Identifiant de ce module (jamais masqué) ? */
+function zzm_sec_is_self($id)
+{
+    return $id === 'MENUSECTIONS' || strcasecmp($id, 'dossier:' . basename(dirname(__DIR__))) === 0;
+}
+
+/** Modules masqués : liste d'identifiants valides (vide si aucun). */
+function zzm_sec_hidden_load()
+{
+    $f = zzm_sec_hidden_file();
+    if (!is_file($f)) return [];
+    $d = json_decode((string) @file_get_contents($f), true);
+    if (!is_array($d)) return [];
+    return array_values(array_unique(array_filter($d, function ($id) { return zzm_sec_valid_id($id) && !zzm_sec_is_self($id); })));
+}
+
+/**
+ * Enregistre les modules masqués (liste vide = supprime le fichier).
+ *
+ * @return bool false si le fichier ne peut pas être écrit ou supprimé (droits du dossier).
+ */
+function zzm_sec_hidden_save(array $ids)
+{
+    $ids = array_values(array_unique(array_filter($ids, function ($id) { return zzm_sec_valid_id($id) && !zzm_sec_is_self($id); })));
+    $f = zzm_sec_hidden_file();
+    if (!$ids) return !is_file($f) || @unlink($f);
+    $tmp = $f . '.tmp-' . bin2hex(random_bytes(4));
+    if (@file_put_contents($tmp, json_encode($ids, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n") === false || !@rename($tmp, $f)) {
+        @unlink($tmp);
+        return false;
+    }
+    return true;
+}
+
 /** Supprime les sections enregistrées depuis IANSEO (retour à la liste de menu.php). */
 function zzm_sec_reset()
 {

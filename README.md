@@ -1,6 +1,6 @@
 # Sections du menu — IANSEO
 
-**Version 1.2.0**
+**Version 1.3.0**
 
 Module IANSEO qui range les modules installés en **sections** dans le menu **Modules** : chaque section a un trait
 et un titre, en bas du menu (« Mes modules », « Outils », « Autre »…). Les sections se choisissent depuis IANSEO,
@@ -16,10 +16,10 @@ Dans le dossier `Modules/Custom` d'IANSEO :
 
 ```bash
 wget https://github.com/CorentinA1/TriMenuModuleIanseo/archive/refs/heads/main.tar.gz
-tar xzf main.tar.gz && mv TriMenuModuleIanseo-main ZZ_MES_MODULES && rm main.tar.gz
+tar xzf main.tar.gz && mv TriMenuModuleIanseo-main ZZ_MENUSECTIONS && rm main.tar.gz
 ```
 
-Le dossier doit s'appeler **`ZZ_MES_MODULES`**. Puis : **Modules → Sections du menu → Personnaliser le menu**.
+Le dossier doit s'appeler **`ZZ_MENUSECTIONS`** (ancien nom `ZZ_MES_MODULES` toujours accepté). Puis : **Modules → Sections du menu → Personnaliser le menu**.
 
 ## Documentation
 
