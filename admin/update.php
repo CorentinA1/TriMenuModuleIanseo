@@ -76,7 +76,7 @@ include $CFG->DOCUMENT_PATH . 'Common/Templates/head.php';
     <div class="card">
         <h3>Version installée : <?= $h($local['version'] ?? 'inconnue') ?></h3>
         <div class="sub">Source : <?= $cfg['github_url'] !== '' ? $h($cfg['github_url']) : 'pas encore renseignée' ?> (branche <?= $h($cfg['github_branch']) ?>) — fichier <code>module.json</code>.
-            Jeton GitHub (dépôt privé) : <?= $cfg['github_token'] !== '' ? 'renseigné' : '<b>absent</b>' ?> — fichier <code>module.local.php</code>.</div>
+            <?php if ($cfg['github_token'] !== ''): ?><br>Jeton GitHub renseigné (fichier <code>module.local.php</code>) : utile seulement pour une copie privée du dépôt.<?php endif; ?></div>
         <form method="post" style="margin-top:12px">
             <?= $field ?><input type="hidden" name="action" value="check">
             <button type="submit" class="ghost">Vérifier les mises à jour</button>

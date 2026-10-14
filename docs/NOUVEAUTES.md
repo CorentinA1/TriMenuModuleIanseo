@@ -1,5 +1,10 @@
 # Nouveautés de chaque version
 
+## 1.1.2
+
+- **Mise à jour du module** : la ligne « Jeton GitHub » n'apparaît plus quand aucun jeton n'est renseigné : il est
+  inutile avec le dépôt public.
+
 ## 1.1.1
 
 - **Documentation** organisée comme les autres modules : README court, détails dans `docs/` (avertissement et
