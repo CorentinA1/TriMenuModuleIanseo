@@ -1,0 +1,22 @@
+# Sections du menu — documentation de développement
+
+> Fichier du dépôt de développement : absent de `files[]` (version.json), donc jamais installé par la mise à jour
+> depuis IANSEO.
+
+## Politique de versions
+
+Numéro `MAJEUR.MINEUR.CORRECTIF` : versionnage sémantique, appliqué avec discernement (règle décidée le 20/10/2026,
+commune à tous les modules : Greffe, TDM, Équipes, Aide au développement, Sections du menu).
+
+| Niveau | Quand | Exemples |
+|---|---|---|
+| **MAJEUR** (`2.0.0`) | Le changement oblige l'utilisateur à agir, ou casse l'existant. | Migration de données non automatique, sauvegardes incompatibles, nouvelle version d'IANSEO obligatoire, fonctionnement profondément revu. |
+| **MINEUR** (`1.4.0`) | Une évolution **notable**, sans rien casser. | Nouvelle page ou nouvel outil, nouvelle notion dans les données (nouveau critère, nouvelle colonne en base), plusieurs évolutions regroupées. |
+| **CORRECTIF** (`1.3.1`) | Tout le reste. | Correction de bug ; **petit ajout dans une page existante** (un bouton, une option, un export, un filtre) ; textes, couleurs, documentation. |
+
+- Quand un niveau monte, ceux de droite repassent à 0 (`1.3.2` → `1.4.0` → `2.0.0`).
+- `0.x.y` : phase de test, tout peut encore changer ; la `1.0.0` marque une version stable, utilisable en compétition.
+- En cas de doute entre MINEUR et CORRECTIF : CORRECTIF, ou demander à l'utilisateur.
+- Le numéro se choisit **avant** de modifier `version.json`, le README et `docs/NOUVEAUTES.md`. Un numéro publié (tag)
+  ne se réutilise jamais : une erreur se corrige par la version suivante.
+- Exemple : la liste papier du greffe (un bouton dans la page Paiements) est un CORRECTIF, Greffe 1.3.1, et non une 1.4.0.
