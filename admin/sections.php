@@ -129,27 +129,41 @@ $parDossier = [];
 foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parDossier[strtolower($d['dossier'])][] = $d;
 ?>
 <style>
-#zzm-sec { max-width:980px; color:#4c4e50; font-size:13px; }
-#zzm-sec h2 { color:#01367c; font-size:18px; margin:6px 0 14px; }
-#zzm-sec .card { border:1px solid #d2d4d6; border-radius:6px; background:#fff; padding:14px 16px; margin-bottom:14px; }
-#zzm-sec .card h3 { margin:0 0 10px; font-size:14px; color:#01367c; }
+#zzm-sec {
+    /* Couleurs : variables d'IANSEO (Common/Styles/colors.css), redéfinies par le module THEME pour chaque palette et
+       pour le mode sombre. États : --text-success / --text-danger / --text-warning mêlées à --black (texte) ou à
+       --row-background (fonds), lisibles dans les deux modes. */
+    --titre: var(--main-text); --bleu: var(--header-dark); --sur-bleu: var(--row-main-text);
+    --lien: var(--thm-link, var(--header-dark)); --texte: var(--text-dark); --gris: var(--text-muted);
+    --bord: var(--input-border); --ligne: var(--table-background); --carte: var(--row-background); --fond: var(--table-background);
+    --champ: var(--text-white); --champ-texte: var(--black);
+    --ok: color-mix(in srgb, var(--text-success) 60%, var(--black)); --ok-fond: color-mix(in srgb, var(--text-success) 14%, var(--row-background)); --ok-bord: color-mix(in srgb, var(--text-success) 45%, var(--row-background));
+    --err: color-mix(in srgb, var(--text-danger) 70%, var(--black)); --err-fond: color-mix(in srgb, var(--text-danger) 14%, var(--row-background)); --err-bord: color-mix(in srgb, var(--text-danger) 45%, var(--row-background));
+    --warn: color-mix(in srgb, var(--text-warning) 50%, var(--black)); --warn-fond: color-mix(in srgb, var(--text-warning) 16%, var(--row-background)); --warn-bord: color-mix(in srgb, var(--text-warning) 55%, var(--row-background));
+}
+#zzm-sec { max-width:980px; color:var(--texte); font-size:13px; }
+#zzm-sec h2 { color:var(--titre); font-size:18px; margin:6px 0 14px; }
+#zzm-sec .card { border:1px solid var(--bord); border-radius:6px; background:var(--carte); color:var(--texte); padding:14px 16px; margin-bottom:14px; }
+#zzm-sec .card h3 { margin:0 0 10px; font-size:14px; color:var(--titre); }
 #zzm-sec .msg { border-radius:6px; padding:10px 14px; margin-bottom:12px; }
-#zzm-sec .ok   { background:#eafaf0; border:1px solid #9bd3ad; color:#1e5e33; }
-#zzm-sec .err  { background:#fdecea; border:1px solid #e6a19b; color:#b3261e; }
-#zzm-sec .info { background:#f0f4ff; border:1px solid #0254a8; color:#01367c; }
-#zzm-sec .warn { background:#fff8e1; border:1px solid #e0c46c; color:#8a5a00; }
+#zzm-sec .ok   { background:var(--ok-fond); border:1px solid var(--ok-bord); color:var(--ok); }
+#zzm-sec .err  { background:var(--err-fond); border:1px solid var(--err-bord); color:var(--err); }
+#zzm-sec .info { background:var(--fond); border:1px solid var(--bord); color:var(--titre); }
+#zzm-sec .warn { background:var(--warn-fond); border:1px solid var(--warn-bord); color:var(--warn); }
 #zzm-sec table { border-collapse:collapse; width:100%; }
-#zzm-sec th, #zzm-sec td { border-bottom:1px solid #e6e7e8; padding:5px 8px; text-align:left; vertical-align:middle; }
-#zzm-sec th { background:#f7f7f7; font-size:12px; }
+#zzm-sec th, #zzm-sec td { border-bottom:1px solid var(--ligne); color:var(--texte); padding:5px 8px; text-align:left; vertical-align:middle; }
+#zzm-sec th { background:var(--fond); color:var(--titre); font-size:12px; }
+#zzm-sec input, #zzm-sec select { background:var(--champ); color:var(--champ-texte); border:1px solid var(--bord); }
 #zzm-sec input[type=text] { width:260px; padding:4px 6px; }
 #zzm-sec input[type=number] { width:60px; padding:4px 6px; }
 #zzm-sec select { padding:3px 4px; min-width:180px; }
-#zzm-sec .sub { color:#7d8183; font-size:12px; }
+#zzm-sec .sub { color:var(--gris); font-size:12px; }
+#zzm-sec a { color:var(--lien); }
 #zzm-sec code { font-size:12px; }
-#zzm-sec tr.absent td { color:#9a9c9e; }
+#zzm-sec tr.absent td { color:var(--gris); opacity:.75; }
 #zzm-sec button { border-radius:6px; cursor:pointer; padding:8px 18px; font-size:13px; font-weight:600; }
-#zzm-sec button.primary { background:#0254a8; border:1px solid #0254a8; color:#fff; }
-#zzm-sec button.ghost { background:#fff; border:1px solid #b3261e; color:#b3261e; }
+#zzm-sec button.primary { background:var(--bleu); border:1px solid var(--bleu); color:var(--sur-bleu); }
+#zzm-sec button.ghost { background:var(--carte); border:1px solid var(--err); color:var(--err); }
 </style>
 
 <div id="zzm-sec">
@@ -176,7 +190,7 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
     <?php $desactive = zzm_sec_disabled(); ?>
     <form method="post" class="card"<?php if (!$desactive): ?> onsubmit="return confirm('Désactiver le rangement du menu ? Le menu Modules reprendra sa disposition d’origine ; vos sections sont gardées.');"<?php endif; ?>>
         <?= $field ?><input type="hidden" name="action" value="<?= $desactive ? 'enable' : 'disable' ?>">
-        <h3>État du module : <?= $desactive ? '<span style="color:#b3261e">désactivé</span>' : '<span style="color:#1e5e33">actif</span>' ?></h3>
+        <h3>État du module : <?= $desactive ? '<span style="color:var(--err)">désactivé</span>' : '<span style="color:var(--ok)">actif</span>' ?></h3>
         <p class="sub" style="margin:0 0 10px"><?= $desactive
             ? 'Le menu Modules est dans sa disposition d\'origine d\'IANSEO. Réactiver range de nouveau les modules en sections (les sections enregistrées sont gardées).'
             : 'Désactiver rend au menu Modules sa disposition d\'origine d\'IANSEO, sans rien supprimer : vos sections sont gardées et reviennent à la réactivation.' ?></p>

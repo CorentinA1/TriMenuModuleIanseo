@@ -1,5 +1,10 @@
 # Nouveautés de chaque version
 
+## 1.3.1
+
+- **Couleurs** : les pages « Personnaliser le menu » et « Mise à jour du module » suivent la palette et le mode sombre du
+  module THEME d'IANSEO (variables de couleur d'IANSEO, plus aucune couleur fixe).
+
 ## 1.3.0
 
 - **Masquer des modules** (page « Personnaliser le menu », colonne « Masquer ») : retire un ou plusieurs modules du

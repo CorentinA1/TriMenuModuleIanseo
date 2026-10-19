@@ -43,22 +43,35 @@ $PAGE_TITLE = 'Sections du menu - Mise à jour du module';
 include $CFG->DOCUMENT_PATH . 'Common/Templates/head.php';
 ?>
 <style>
-#zzm-upd { max-width:760px; color:#4c4e50; font-size:13px; }
-#zzm-upd h2 { color:#01367c; font-size:18px; margin:6px 0 14px; }
-#zzm-upd .card { border:1px solid #d2d4d6; border-radius:6px; background:#fff; padding:14px 16px; margin-bottom:14px; }
-#zzm-upd .card h3 { margin:0 0 10px; font-size:14px; color:#01367c; }
+#zzm-upd {
+    /* Couleurs : variables d'IANSEO (Common/Styles/colors.css), redéfinies par le module THEME pour chaque palette et
+       pour le mode sombre. États : --text-success / --text-danger / --text-warning mêlées à --black (texte) ou à
+       --row-background (fonds), lisibles dans les deux modes. */
+    --titre: var(--main-text); --bleu: var(--header-dark); --sur-bleu: var(--row-main-text);
+    --lien: var(--thm-link, var(--header-dark)); --texte: var(--text-dark); --gris: var(--text-muted);
+    --bord: var(--input-border); --ligne: var(--table-background); --carte: var(--row-background); --fond: var(--table-background);
+    --champ: var(--text-white); --champ-texte: var(--black);
+    --ok: color-mix(in srgb, var(--text-success) 60%, var(--black)); --ok-fond: color-mix(in srgb, var(--text-success) 14%, var(--row-background)); --ok-bord: color-mix(in srgb, var(--text-success) 45%, var(--row-background));
+    --err: color-mix(in srgb, var(--text-danger) 70%, var(--black)); --err-fond: color-mix(in srgb, var(--text-danger) 14%, var(--row-background)); --err-bord: color-mix(in srgb, var(--text-danger) 45%, var(--row-background));
+    --warn: color-mix(in srgb, var(--text-warning) 50%, var(--black)); --warn-fond: color-mix(in srgb, var(--text-warning) 16%, var(--row-background)); --warn-bord: color-mix(in srgb, var(--text-warning) 55%, var(--row-background));
+}
+#zzm-upd { max-width:760px; color:var(--texte); font-size:13px; }
+#zzm-upd h2 { color:var(--titre); font-size:18px; margin:6px 0 14px; }
+#zzm-upd .card { border:1px solid var(--bord); border-radius:6px; background:var(--carte); color:var(--texte); padding:14px 16px; margin-bottom:14px; }
+#zzm-upd .card h3 { margin:0 0 10px; font-size:14px; color:var(--titre); }
 #zzm-upd .msg { border-radius:6px; padding:10px 14px; margin-bottom:12px; }
-#zzm-upd .ok   { background:#eafaf0; border:1px solid #9bd3ad; color:#1e5e33; }
-#zzm-upd .err  { background:#fdecea; border:1px solid #e6a19b; color:#b3261e; }
-#zzm-upd .warn { background:#fff8e1; border:1px solid #e0c46c; color:#8a5a00; }
+#zzm-upd .ok   { background:var(--ok-fond); border:1px solid var(--ok-bord); color:var(--ok); }
+#zzm-upd .err  { background:var(--err-fond); border:1px solid var(--err-bord); color:var(--err); }
+#zzm-upd .warn { background:var(--warn-fond); border:1px solid var(--warn-bord); color:var(--warn); }
 #zzm-upd .badge { display:inline-block; border-radius:10px; padding:1px 9px; font-size:11px; font-weight:600; margin-left:6px; }
-#zzm-upd .badge.new { background:#fff1d6; color:#8a5a00; }
-#zzm-upd .badge.same { background:#eafaf0; color:#1e5e33; }
-#zzm-upd .notes { background:#f7f7f7; border-left:3px solid #0254a8; padding:8px 12px; margin:10px 0 0; white-space:pre-line; }
+#zzm-upd .badge.new { background:var(--warn-fond); color:var(--warn); }
+#zzm-upd .badge.same { background:var(--ok-fond); color:var(--ok); }
+#zzm-upd .notes { background:var(--fond); border-left:3px solid var(--bleu); padding:8px 12px; margin:10px 0 0; white-space:pre-line; }
 #zzm-upd button { border-radius:6px; cursor:pointer; padding:8px 18px; font-size:13px; font-weight:600; }
-#zzm-upd button.primary { background:#0254a8; border:1px solid #0254a8; color:#fff; }
-#zzm-upd button.ghost { background:#fff; border:1px solid #0254a8; color:#0254a8; }
-#zzm-upd .sub { color:#7d8183; font-size:12px; }
+#zzm-upd button.primary { background:var(--bleu); border:1px solid var(--bleu); color:var(--sur-bleu); }
+#zzm-upd button.ghost { background:var(--carte); border:1px solid var(--bleu); color:var(--lien); }
+#zzm-upd .sub { color:var(--gris); font-size:12px; }
+#zzm-upd a { color:var(--lien); }
 #zzm-upd details { margin-top:10px; }
 </style>
 
