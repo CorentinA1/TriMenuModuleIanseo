@@ -20,3 +20,13 @@ commune à tous les modules : Greffe, TDM, Équipes, Aide au développement, Sec
 - Le numéro se choisit **avant** de modifier `version.json`, le README et `docs/NOUVEAUTES.md`. Un numéro publié (tag)
   ne se réutilise jamais : une erreur se corrige par la version suivante.
 - Exemple : la liste papier du greffe (un bouton dans la page Paiements) est un CORRECTIF, Greffe 1.3.1, et non une 1.4.0.
+
+## Mise à jour sous Windows (1.3.2, 20/10/2026)
+
+- Sous Windows, PHP garde ouverte la page en cours (`admin/update.php`) et `rename()` par-dessus un fichier ouvert
+  échoue (« Accès refusé », code 5) ; Linux l'accepte. La mise à jour s'arrêtait donc sur ce fichier, après les
+  précédents, et `version.json` (écrit en dernier) restait à l'ancienne version. Correctif dans `lib/update.php` :
+  si le renommage échoue, écriture directe dans le fichier (autorisée par Windows). Vérifié sous l'Apache du dev.
+- Les tests de mise à jour réelle en ligne de commande ne voient pas ce cas (la page n'est pas ouverte) : tester
+  aussi depuis la page d'IANSEO sous Windows.
+- Une installation Windows antérieure exécute l'ancien code : pour elle, passage manuel une fois (remplacer les fichiers du module par ceux du dépôt, à la main ; les réglages `*.local.*` sont gardés).

@@ -1,5 +1,12 @@
 # Nouveautés de chaque version
 
+## 1.3.2
+
+- **Mise à jour du module sous Windows.** La mise à jour depuis IANSEO s'arrêtait sur « Écriture impossible :
+  admin/update.php » : Windows refuse de remplacer la page en cours d'affichage. Le module écrit maintenant
+  directement dans ce fichier. Pour passer à cette version depuis une version précédente sous Windows, une seule
+  fois : remplacer les fichiers du module par ceux du dépôt, à la main ; les réglages `*.local.*` sont gardés.
+
 ## 1.3.1
 
 - **Couleurs** : les pages « Personnaliser le menu » et « Mise à jour du module » suivent la palette et le mode sombre du
