@@ -39,3 +39,5 @@ commune à tous les modules : Greffe, TDM, Équipes, Aide au développement, Sec
   encadrés, étapes numérotées, questions fréquentes ; version de la couverture = `version.json`), captures dans
   `docs/img/` **sur une compétition fictive uniquement**, échelle 2. `node dev/guide/build.mjs` produit le PDF (Chrome
   headless, `Page.printToPDF`, pied « titre · page n / N »). Relire chaque page avant de publier.
+- 1.3.3 commitée et taguée le 23/10/2026 (dépôt privé, pas de dépôt public) ; mise à jour réelle 1.3.2 → 1.3.3 avec le
+  jeton (PDF identique) : OK.
