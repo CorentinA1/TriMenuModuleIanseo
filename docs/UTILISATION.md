@@ -1,5 +1,8 @@
 # Utilisation
 
+> Version illustrée, à lire ou à imprimer : le [guide utilisateur (PDF)](GUIDE-UTILISATEUR.pdf), ouvert aussi par le
+> lien **Mode d'emploi** du module.
+
 ## Personnaliser le menu depuis IANSEO
 
 **Modules → Sections du menu → Personnaliser le menu** (administrateur).

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Module Sections du menu pour IANSEO — Guide utilisateur</title>
+<style>
+/* Mise en page commune des guides utilisateur des modules (A4, impression). */
+@page { size: A4; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1f2933; }
+h1, h2, h3 { color: #0b2a8a; line-height: 1.25; }
+h2 { font-size: 17pt; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid #0b2a8a; break-after: avoid; }
+h3 { font-size: 12.5pt; margin: 18px 0 6px; break-after: avoid; }
+p { margin: 6px 0; }
+ul, ol { margin: 6px 0 6px 0; padding-left: 22px; }
+li { margin: 3px 0; }
+a { color: #0a4a8c; }
+b { color: #111827; }
+.chapter { break-before: page; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.cover .kicker { font-size: 12pt; letter-spacing: .08em; text-transform: uppercase; color: #55606d; }
+.cover h1 { font-size: 34pt; margin: 10px 0 6px; }
+.cover .sub { font-size: 15pt; color: #3b4c60; }
+.cover .meta { margin-top: 26px; font-size: 10pt; color: #55606d; }
+.cover .intro { margin: 34px auto 0; max-width: 140mm; font-size: 11pt; text-align: left; }
+.box { border: 1px solid #a9c6e8; background: #f3f8ff; border-radius: 8px; padding: 10px 14px; margin: 10px 0; break-inside: avoid; }
+.box.warn { border-color: #d9a521; background: #fff7df; }
+.box.tip { border-color: #3f8f50; background: #eef8f0; }
+.box > b:first-child { display: block; margin-bottom: 2px; }
+figure { margin: 12px 0 16px; break-inside: avoid; text-align: center; }
+figure img { max-width: 100%; max-height: 150mm; border: 1px solid #c9d6e6; border-radius: 6px; }
+figure.small img { max-width: 75%; }
+figcaption { font-size: 9pt; color: #55606d; margin-top: 4px; }
+table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 9.5pt; break-inside: avoid; }
+th, td { border: 1px solid #c9d6e6; padding: 5px 8px; text-align: left; vertical-align: top; }
+th { background: #e6effa; color: #0b2a8a; }
+.toc ol { list-style: none; padding: 0; counter-reset: c; }
+.toc li { counter-increment: c; padding: 6px 0; border-bottom: 1px dotted #b8c4d4; font-size: 11.5pt; }
+.toc li::before { content: counter(c) ". "; color: #0b2a8a; font-weight: 700; }
+.toc li span { color: #55606d; font-size: 9.5pt; display: block; margin-left: 20px; }
+.steps { counter-reset: s; list-style: none; padding: 0; }
+.steps > li { counter-increment: s; position: relative; padding-left: 34px; margin: 8px 0; }
+.steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: #0a4a8c; color: #fff; font-weight: 700; text-align: center; line-height: 24px; font-size: 10pt; }
+.btn { display: inline-block; padding: 0 6px; border: 1px solid #0a4a8c; border-radius: 4px; color: #0a4a8c; font-weight: 600; font-size: 9.5pt; white-space: nowrap; }
+.faq h3 { font-size: 11pt; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+    <div class="kicker">Module pour IANSEO</div>
+    <h1>Sections du menu</h1>
+    <div class="sub">Guide utilisateur</div>
+    <div class="meta">Version 1.3.3 · octobre 2026</div>
+    <div class="intro">
+        <p>Quand beaucoup de modules sont installés, le menu <b>Modules</b> d'IANSEO devient une longue liste. Ce module
+            les <b>range en sections</b> avec un titre (« Mes modules », « Outils »…), et permet d'en <b>masquer</b>.</p>
+        <p>Ce guide se lit sans connaissance technique. Il s'adresse à l'administrateur du serveur IANSEO : le rangement
+            choisi s'applique à tous les utilisateurs.</p>
+    </div>
+</section>
+
+<section class="chapter toc">
+    <h2>Sommaire</h2>
+    <ol>
+        <li>À lire avant de commencer<span>Module indépendant, en cas de problème, droits nécessaires</span></li>
+        <li>Le module en bref<span>Ce que devient le menu Modules</span></li>
+        <li>La page « Personnaliser le menu »<span>État du module, sections, modules, masquer, enregistrer</span></li>
+        <li>Revenir en arrière<span>Liste par défaut, désactiver</span></li>
+        <li>Questions fréquentes</li>
+    </ol>
+</section>
+
+<section class="chapter">
+    <h2>1. À lire avant de commencer</h2>
+    <div class="box warn"><b>Module indépendant, sans garantie</b>
+        Ce module n'est développé ni par l'équipe IANSEO ni par la FFTA. Il est fourni sans garantie ni service
+        après-vente.</div>
+    <div class="box"><b>En cas de problème</b>
+        Le bouton <span class="btn">Désactiver (menu d'origine)</span> rend à IANSEO son menu d'origine, sans rien
+        supprimer. Si la page ne s'ouvre plus, supprimez le dossier du module dans <b>Modules/Custom</b> : IANSEO
+        retrouve son menu normal.</div>
+    <h3>Ce qu'il faut pour utiliser le module</h3>
+    <ul>
+        <li>Être <b>administrateur</b> du serveur IANSEO (et, si un module de comptes est installé, être connecté en
+            « administrateur serveur »).</li>
+        <li><b>Ouvrir une compétition</b> avant de personnaliser : certains modules n'apparaissent dans le menu qu'avec une
+            compétition ouverte, et la page ne voit que ce qui est dans le menu.</li>
+    </ul>
+    <h3>Où trouver le module</h3>
+    <p>Menu <b>Modules → Sections du menu → Personnaliser le menu</b>. Le lien <b>Mode d'emploi</b>, en haut de la page,
+        ouvre ce guide. En bas de la page, une ligne discrète rappelle quoi faire en cas de problème.</p>
+</section>
+
+<section class="chapter">
+    <h2>2. Le module en bref</h2>
+    <figure class="small"><img src="../../docs/img/menu-sections.png" alt="Menu Modules rangé en sections">
+        <figcaption>Le menu Modules rangé en sections : chaque section a un trait et un titre, ses modules en dessous.</figcaption></figure>
+    <ul>
+        <li>Les modules rangés dans une section s'affichent <b>en bas du menu</b>, sous le titre de la section, dans
+            l'ordre choisi.</li>
+        <li>Un module laissé <b>« à sa place »</b> reste en haut du menu, là où IANSEO le met.</li>
+        <li>Un module <b>masqué</b> disparaît du menu sans être désinstallé.</li>
+        <li>Le rangement est enregistré <b>sur ce serveur</b> : deux installations d'IANSEO peuvent avoir des menus
+            différents. Il est gardé par les mises à jour.</li>
+    </ul>
+</section>
+
+<section class="chapter">
+    <h2>3. La page « Personnaliser le menu »</h2>
+    <h3>État du module</h3>
+    <figure><img src="../../docs/img/page-haut.png" alt="Haut de la page : titre, mode d'emploi, état du module">
+        <figcaption>En haut : le lien « Mode d'emploi », un rappel du fonctionnement, puis l'état du module.</figcaption></figure>
+    <p><span class="btn">Désactiver (menu d'origine)</span> rend au menu sa disposition d'origine dès la page suivante,
+        sans rien supprimer. <span class="btn">Réactiver le module</span> remet les sections comme avant.</p>
+
+    <h3>Les sections</h3>
+    <figure><img src="../../docs/img/sections.png" alt="Tableau des sections">
+        <figcaption>Le titre et la position de chaque section. Les lignes vides servent à en ajouter.</figcaption></figure>
+    <ul>
+        <li>Les sections s'affichent par <b>position croissante</b>.</li>
+        <li>Pour <b>ajouter</b> une section : remplissez une ligne vide. Pour en <b>supprimer</b> une : videz son titre.</li>
+        <li>Une section dont aucun module n'est affiché n'apparaît pas dans le menu.</li>
+    </ul>
+
+    <h3>Les modules du menu</h3>
+    <figure><img src="../../docs/img/modules-du-menu.png" alt="Tableau des modules du menu">
+        <figcaption>Chaque module détecté dans le menu : sa section, son ordre, et la case pour le masquer.</figcaption></figure>
+    <ol class="steps">
+        <li>Pour chaque module, choisissez sa <b>section</b>, ou « à sa place ».</li>
+        <li>Réglez son <b>ordre</b> dans la section (les plus petits nombres en premier ; 10, 20, 30… laisse de la place
+            pour en intercaler).</li>
+        <li>Cochez <b>masqué</b> pour retirer un module du menu. Ce module-ci (« Sections du menu ») ne peut pas être
+            masqué.</li>
+        <li>Cliquez sur <span class="btn">Enregistrer le menu</span> : le nouveau menu s'affiche dès la page suivante.</li>
+    </ol>
+    <div class="box tip"><b>Bon à savoir</b>
+        Une ligne « non affiché en ce moment » est un module déjà rangé mais absent du menu à cet instant (compétition
+        fermée, droits…) : son réglage est gardé. Un module masqué garde ses pages, accessibles par leur adresse ; s'il
+        affiche quelque chose ailleurs (la barre du TDM, par exemple), cela continue.</div>
+
+    <h3>Dossiers installés</h3>
+    <figure><img src="../../docs/img/dossiers.png" alt="Tableau des dossiers installés">
+        <figcaption>Tous les dossiers de Modules/Custom, leur version et ce qu'ils mettent dans le menu.</figcaption></figure>
+    <p>Ce tableau sert à vérifier : un dossier sans entrée dans le menu (bibliothèque partagée, pages sans menu) y est
+        signalé.</p>
+</section>
+
+<section class="chapter">
+    <h2>4. Revenir en arrière</h2>
+    <figure><img src="../../docs/img/liste-par-defaut.png" alt="Revenir à la liste par défaut">
+        <figcaption>Supprimer les sections enregistrées sur ce serveur.</figcaption></figure>
+    <ul>
+        <li><span class="btn">Revenir à la liste par défaut</span> supprime les sections enregistrées et reprend la liste
+            livrée avec le module (une confirmation est demandée).</li>
+        <li><span class="btn">Désactiver (menu d'origine)</span>, en haut de la page, rend le menu d'origine d'IANSEO sans
+            rien supprimer : seule l'entrée « Sections du menu » reste, en fin de menu, pour pouvoir réactiver.</li>
+    </ul>
+</section>
+
+<section class="chapter faq">
+    <h2>5. Questions fréquentes</h2>
+    <h3>Un module installé n'apparaît pas dans la page.</h3>
+    <p>Il n'est pas dans le menu en ce moment : ouvrez une compétition, puis rechargez la page. Certains modules
+        n'apparaissent qu'avec un type de compétition donné ou certains droits.</p>
+    <h3>J'ai masqué un module par erreur.</h3>
+    <p>Décochez <b>masqué</b> sur sa ligne, puis <span class="btn">Enregistrer le menu</span> : il revient aussitôt.</p>
+    <h3>Le menu ne ressemble plus à rien.</h3>
+    <p><span class="btn">Désactiver (menu d'origine)</span> le remet comme avant, sans rien perdre. Si la page ne s'ouvre
+        plus, supprimez le dossier du module dans Modules/Custom.</p>
+    <h3>La mise à jour du module va-t-elle effacer mon rangement ?</h3>
+    <p>Non : le rangement et les modules masqués sont enregistrés sur le serveur et gardés par les mises à jour.</p>
+</section>
+
+</body>
+</html>

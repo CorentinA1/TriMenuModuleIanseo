@@ -1,5 +1,13 @@
 # Nouveautés de chaque version
 
+## 1.3.3
+
+- **Guide utilisateur illustré (PDF)** dans `docs/GUIDE-UTILISATEUR.pdf` : le menu en sections, la page « Personnaliser
+  le menu » (état, sections, modules, masquer), revenir en arrière, questions fréquentes. Le lien **Mode d'emploi**, en
+  haut de la page, l'ouvre directement (il menait au dépôt GitHub, privé).
+- **Avertissement plus discret** : une ligne en pied de page (module indépendant ; en cas de problème, « Désactiver »
+  ou supprimer le dossier) remplace les deux bandeaux du haut de la page.
+
 ## 1.3.2
 
 - **Mise à jour du module sous Windows.** La mise à jour depuis IANSEO s'arrêtait sur « Écriture impossible :

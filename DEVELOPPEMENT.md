@@ -30,3 +30,12 @@ commune à tous les modules : Greffe, TDM, Équipes, Aide au développement, Sec
 - Les tests de mise à jour réelle en ligne de commande ne voient pas ce cas (la page n'est pas ouverte) : tester
   aussi depuis la page d'IANSEO sous Windows.
 - Une installation Windows antérieure exécute l'ancien code : pour elle, passage manuel une fois (remplacer les fichiers du module par ceux du dépôt, à la main ; les réglages `*.local.*` sont gardés).
+
+## Guide utilisateur (PDF) et pied de page (1.3.3, 23/10/2026)
+
+- Règle commune aux modules de l'utilisateur : avertissement en **pied de page** discret sur chaque page (plus de
+  bandeau en tête), lien **« Mode d'emploi »** dans l'en-tête, qui ouvre `docs/GUIDE-UTILISATEUR.pdf` (livré, dans `files[]`).
+- Guide : source `dev/guide/guide.html` (A4, mise en page commune : couverture, sommaire, chapitres, figures légendées,
+  encadrés, étapes numérotées, questions fréquentes ; version de la couverture = `version.json`), captures dans
+  `docs/img/` **sur une compétition fictive uniquement**, échelle 2. `node dev/guide/build.mjs` produit le PDF (Chrome
+  headless, `Page.printToPDF`, pied « titre · page n / N »). Relire chaque page avant de publier.

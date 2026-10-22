@@ -1,6 +1,6 @@
 # Sections du menu — IANSEO
 
-**Version 1.3.2**
+**Version 1.3.3**
 
 Module IANSEO qui range les modules installés en **sections** dans le menu **Modules** : chaque section a un trait
 et un titre, en bas du menu (« Mes modules », « Outils », « Autre »…). Les sections se choisissent depuis IANSEO,
@@ -23,6 +23,7 @@ Le dossier doit s'appeler **`ZZ_MENUSECTIONS`** (ancien nom `ZZ_MES_MODULES` tou
 
 ## Documentation
 
+- **[Guide utilisateur (PDF)](docs/GUIDE-UTILISATEUR.pdf)** : le mode d'emploi illustré, à lire ou à imprimer ; aussi dans le module, lien « Mode d'emploi »
 - [À lire avant d'utiliser le module](docs/AVERTISSEMENT.md) : module indépendant, licences
 - [Installation, mise à jour et désinstallation](docs/INSTALLATION.md)
 - [Utilisation](docs/UTILISATION.md) : personnaliser le menu, liste par défaut

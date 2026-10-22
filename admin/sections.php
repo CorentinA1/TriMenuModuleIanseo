@@ -164,18 +164,17 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
 #zzm-sec button { border-radius:6px; cursor:pointer; padding:8px 18px; font-size:13px; font-weight:600; }
 #zzm-sec button.primary { background:var(--bleu); border:1px solid var(--bleu); color:var(--sur-bleu); }
 #zzm-sec button.ghost { background:var(--carte); border:1px solid var(--err); color:var(--err); }
+#zzm-sec .zzm-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 18px; }
+#zzm-sec .zzm-head a { font-size:13px; }
+#zzm-sec .zzm-foot { margin-top:22px; padding-top:8px; border-top:1px solid var(--bord); color:var(--gris); font-size:12px; }
 </style>
 
+<?php $zzmGuide = $CFG->ROOT_DIR . 'Modules/Custom/' . basename(dirname(__DIR__)) . '/docs/GUIDE-UTILISATEUR.pdf'; ?>
 <div id="zzm-sec">
-    <h2>Sections du menu — Personnaliser le menu</h2>
+    <div class="zzm-head"><h2>Sections du menu — Personnaliser le menu</h2>
+        <a href="<?= $h($zzmGuide) ?>" target="_blank" rel="noopener">Mode d'emploi</a></div>
 
     <?php if ($msg): ?><div class="msg <?= $msg[0] ?>"><?= $h($msg[1]) ?></div><?php endif; ?>
-
-    <div class="msg warn"><b>Module indépendant d'IANSEO, sans garantie ni SAV</b> : il n'est pas développé par l'équipe
-        IANSEO. En cas de problème, « Désactiver » ci-dessous rend à IANSEO son menu d'origine (ou, si cette page ne
-        s'ouvre plus, supprimer le dossier <code><?= $h(basename(dirname(__DIR__))) ?></code>). Détails : <a href="https://github.com/CorentinA1/TriMenuModuleIanseo/blob/main/docs/AVERTISSEMENT.md" target="_blank" rel="noopener">À lire avant d'utiliser le module</a>.</div>
-    <div class="msg info">📖 <b>Mode d'emploi</b> : sections, modules, liste par défaut et droits d'accès sont décrits dans
-        l'<a href="https://github.com/CorentinA1/TriMenuModuleIanseo/blob/main/docs/UTILISATION.md" target="_blank" rel="noopener">utilisation</a>.</div>
 
     <div class="msg info">
         Rangez les modules du menu <b>Modules</b> en sections : chaque section s'affiche en bas du menu, avec un trait et son
@@ -283,6 +282,10 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
             <?php endforeach; ?>
         </table>
     </div>
+
+    <p class="zzm-foot">Module indépendant d'IANSEO, sans garantie ni SAV. En cas de problème, « Désactiver » rend à IANSEO son menu
+        d'origine ; si cette page ne s'ouvre plus, supprimer le dossier <code><?= $h(basename(dirname(__DIR__))) ?></code>.
+        <a href="<?= $h($zzmGuide) ?>" target="_blank" rel="noopener">À lire avant d'utiliser le module</a></p>
 </div>
 
 <script>
