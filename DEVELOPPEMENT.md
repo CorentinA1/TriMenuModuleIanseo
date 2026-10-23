@@ -41,3 +41,20 @@ commune à tous les modules : Greffe, TDM, Équipes, Aide au développement, Sec
   headless, `Page.printToPDF`, pied « titre · page n / N »). Relire chaque page avant de publier.
 - 1.3.3 commitée et taguée le 23/10/2026 (dépôt privé, pas de dépôt public) ; mise à jour réelle 1.3.2 → 1.3.3 avec le
   jeton (PDF identique) : OK.
+
+## Pastille « mise à jour disponible » (1.4.0, 23/10/2026)
+
+- `menu.php` (inclus par IANSEO sur **chaque page**) ne contacte **jamais** GitHub : sans Internet, chaque page
+  attendrait la fin du délai. Il lit seulement l'état gardé dans le dossier temporaire du serveur
+  (`sys_get_temp_dir()/ianseo-maj-<md5 du dossier réel du module>.json`, toujours accessible en écriture, même sous
+  Docker) et `version.json` ; version plus récente → point sur le titre du sous-menu et sur `$ret['MODS'][0]`
+  (« Modules », un seul point pour tous les modules : repère `maj-dot`), pastille ⬆ sur « Mise à jour du module »,
+  bulle `title`. Administrateur seulement (même condition que l'entrée).
+- Vérification due (fichier absent ou `next` dépassé) : `menu.php` ajoute à l'entrée une image invisible vers
+  `admin/update-check.php`, qui relâche la session (`session_write_close`, sinon les pages suivantes attendraient la
+  fin du délai), marque « en cours » (10 min, une seule vérification à la fois) puis appelle `zzm_upd_notify_refresh()`.
+  Délais : 24 h après une vérification réussie, 1 h après un échec ; la page de mise à jour enregistre aussi son
+  résultat (`zzm_upd_check()` → `zzm_upd_notify_save()`). Une fois le module à jour, la pastille disparaît seule.
+- Le module ZZ (Sections du menu) retire les `span.maj-dot` des libellés qu'il affiche (`zzm_sec_entry_label`).
+- Essai sur le serveur de dev : `dev/notify-test.php?latest=9.9.9` (version « disponible »), `?latest=none` (hors
+  ligne), `?clear=1` (effacer) ; administrateur, jamais publié.

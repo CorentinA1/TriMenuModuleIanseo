@@ -164,6 +164,8 @@ function zzm_sec_entry_folder($entree)
 function zzm_sec_entry_label($entree)
 {
     $t = is_array($entree) ? (string) reset($entree) : (string) $entree;
+    // Pastille « mise à jour disponible » des modules (span class="maj-dot", flèche ⬆) : pas dans le libellé.
+    $t = preg_replace('#<span class="maj-dot"[^>]*>.*?</span>#su', '', $t);
     return trim(html_entity_decode(strip_tags(explode('|', $t)[0]), ENT_QUOTES, 'UTF-8'));
 }
 

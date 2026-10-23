@@ -88,10 +88,35 @@ $mesSections = [
 // (dans la section « Mes modules » ci-dessus).
 if (subFeatureAcl($acl, AclRoot, '') >= AclReadWrite
     && (empty($_SESSION['AUTH_User']) || !empty($_SESSION['AUTH_ROOT']))) {
+    // Pastille « mise à jour disponible » : lit seulement l'état gardé par la dernière
+    // vérification (lib/update.php, zzm_upd_notify_*), jamais GitHub. Délai écoulé :
+    // une image invisible lance la vérification en arrière-plan (admin/update-check.php).
+    $zzMaj = '';
+    $zzDot = '';
+    $zzReal = realpath(__DIR__);
+    $zzState = @json_decode((string) @file_get_contents(sys_get_temp_dir() . '/ianseo-maj-' . md5($zzReal !== false ? $zzReal : __DIR__) . '.json'), true);
+    $zzLocal = @json_decode((string) @file_get_contents(__DIR__ . '/version.json'), true);
+    $zzHave = is_array($zzLocal) ? (string) ($zzLocal['version'] ?? '') : '';
+    $zzLatest = is_array($zzState) ? (string) ($zzState['latest'] ?? '') : '';
+    if ($zzHave !== '' && preg_match('/^\d+\.\d+\.\d+$/', $zzLatest) && version_compare($zzLatest, $zzHave, '>')) {
+        $zzTip = htmlspecialchars('Mise à jour disponible : ' . $zzHave . ' → ' . $zzLatest, ENT_QUOTES, 'UTF-8');
+        $zzMaj = '<span class="maj-dot" title="' . $zzTip . '" style="display:inline-block;min-width:15px;height:15px;line-height:15px;padding:0 3px;border-radius:8px;'
+            . 'background:var(--text-danger,#d6283a);color:#fff;font-size:10px;font-weight:bold;text-align:center;margin-left:6px;vertical-align:middle">⬆</span>';
+        $zzDot = '<span class="maj-dot" title="' . $zzTip . '" style="display:inline-block;width:8px;height:8px;border-radius:50%;'
+            . 'background:var(--text-danger,#d6283a);margin-left:5px;vertical-align:middle"></span>';
+        // Titre « Modules » de la barre : un seul point, quel que soit le nombre de modules concernés.
+        if (isset($ret['MODS'][0]) && strpos($ret['MODS'][0], 'maj-dot') === false) {
+            $ret['MODS'][0] .= '<span class="maj-dot" title="Mise à jour disponible pour un module" style="display:inline-block;width:8px;height:8px;border-radius:50%;'
+                . 'background:var(--text-danger,#d6283a);margin-left:4px;vertical-align:super"></span>';
+        }
+    }
+    if (!is_array($zzState) || time() >= (int) ($zzState['next'] ?? 0)) {
+        $zzMaj .= '<img src="' . $CFG->ROOT_DIR . 'Modules/Custom/' . basename(__DIR__) . '/admin/update-check.php" alt="" width="1" height="1" style="position:absolute;opacity:0">';
+    }
     $ret['MODS']['MENUSECTIONS'] = [
-        'Sections du menu',
+        'Sections du menu' . $zzDot,
         'Personnaliser le menu|' . $CFG->ROOT_DIR . 'Modules/Custom/' . basename(__DIR__) . '/admin/sections.php',
-        'Mise à jour du module|' . $CFG->ROOT_DIR . 'Modules/Custom/' . basename(__DIR__) . '/admin/update.php',
+        'Mise à jour du module' . $zzMaj . '|' . $CFG->ROOT_DIR . 'Modules/Custom/' . basename(__DIR__) . '/admin/update.php',
     ];
 }
 
