@@ -59,3 +59,11 @@ commune à tous les modules : Greffe, TDM, Équipes, Aide au développement, Sec
 - Essai sur le serveur de dev : `dev/notify-test.php?latest=9.9.9` (version « disponible »), `?latest=none` (hors
   ligne), `?clear=1` (effacer) ; administrateur, jamais publié.
 - 1.4.0 commitée et taguée le 23/10/2026 (pastille) ; mise à jour réelle 1.3.3 → 1.4.0 avec le jeton : OK.
+
+## Pastille orange, bouton affiché d'office (1.4.1, 23/10/2026)
+
+- Couleur : `--text-warning` mêlée à `--text-danger` (orange), repli `#f08c00` pour les navigateurs sans `color-mix`.
+- `zzm_upd_notify_pending($dir)` : version plus récente gardée par la dernière vérification, ou null (aucun accès
+  réseau). Sur la page de mise à jour (GET), si elle renvoie une version, `zzm_upd_check()` est lancé tout de suite :
+  la carte « Installer la version X » apparaît sans clic sur « Vérifier ». Sans pastille, la page ne contacte pas
+  GitHub ; hors ligne, l'erreur habituelle s'affiche et « Vérifier » reste disponible.
