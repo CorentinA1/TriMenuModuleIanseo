@@ -58,3 +58,4 @@ commune à tous les modules : Greffe, TDM, Équipes, Aide au développement, Sec
 - Le module ZZ (Sections du menu) retire les `span.maj-dot` des libellés qu'il affiche (`zzm_sec_entry_label`).
 - Essai sur le serveur de dev : `dev/notify-test.php?latest=9.9.9` (version « disponible »), `?latest=none` (hors
   ligne), `?clear=1` (effacer) ; administrateur, jamais publié.
+- 1.4.0 commitée et taguée le 23/10/2026 (pastille) ; mise à jour réelle 1.3.3 → 1.4.0 avec le jeton : OK.
