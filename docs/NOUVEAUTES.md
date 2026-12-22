@@ -2,6 +2,8 @@
 
 ## Prochaine version (non publiée)
 
+- **Nouvelle présentation**, assortie à l'interface d'IANSEO rev 127 : bandeau et boutons en dégradé, cartes à titre teinté,
+  tableaux arrondis. Les pages et les boutons restent à la même place. Fonctionne aussi avec les IANSEO plus anciens.
 - **Lisibilité avec la nouvelle interface d'IANSEO** (rev 127) : petits textes gris plus foncés, et fond des champs qui
   suit celui d'IANSEO, pour rester lisible si un mode sombre est activé.
 

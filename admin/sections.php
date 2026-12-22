@@ -133,7 +133,8 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
     /* Couleurs : variables d'IANSEO (Common/Styles/colors.css), redéfinies par le module THEME pour chaque palette et
        pour le mode sombre. États : --text-success / --text-danger / --text-warning mêlées à --black (texte) ou à
        --row-background (fonds), lisibles dans les deux modes. */
-    --titre: var(--main-text); --bleu: var(--header-dark); --sur-bleu: var(--row-main-text);
+    --titre: var(--main-text); --bleu: var(--header-td, var(--header-dark)); --bandeau: var(--header-background, var(--header-dark));
+    --teinte: color-mix(in srgb, var(--thm-link, var(--header-dark)) 9%, var(--row-background)); --sur-bleu: var(--row-main-text);
     --lien: var(--thm-link, var(--header-dark)); --texte: var(--text-dark); --gris: color-mix(in srgb, var(--text-muted) 65%, var(--black));
     --bord: var(--input-border); --ligne: var(--table-background); --carte: var(--row-background); --fond: var(--table-background);
     --champ: var(--row-background); --champ-texte: var(--black);
@@ -141,19 +142,22 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
     --err: color-mix(in srgb, var(--text-danger) 70%, var(--black)); --err-fond: color-mix(in srgb, var(--text-danger) 14%, var(--row-background)); --err-bord: color-mix(in srgb, var(--text-danger) 45%, var(--row-background));
     --warn: color-mix(in srgb, var(--text-warning) 50%, var(--black)); --warn-fond: color-mix(in srgb, var(--text-warning) 16%, var(--row-background)); --warn-bord: color-mix(in srgb, var(--text-warning) 55%, var(--row-background));
 }
-#zzm-sec { max-width:980px; color:var(--texte); font-size:13px; }
-#zzm-sec h2 { color:var(--titre); font-size:18px; margin:6px 0 14px; }
-#zzm-sec .card { border:1px solid var(--bord); border-radius:6px; background:var(--carte); color:var(--texte); padding:14px 16px; margin-bottom:14px; }
+#zzm-sec { max-width:980px; margin:0 auto; color:var(--texte); font-size:13px; }
+#zzm-sec h2 { color:var(--sur-bleu); font-size:20px; margin:0; }
+#zzm-sec .card { border:1px solid var(--bord); border-radius:12px; background:var(--carte); color:var(--texte); padding:14px 16px; margin-bottom:14px; }
+#zzm-sec .card > h3:first-of-type { margin:-14px -16px 12px; padding:9px 16px; border-bottom:1px solid var(--bord); border-radius:11px 11px 0 0; background:var(--teinte); }
 #zzm-sec .card h3 { margin:0 0 10px; font-size:14px; color:var(--titre); }
-#zzm-sec .msg { border-radius:6px; padding:10px 14px; margin-bottom:12px; }
+#zzm-sec .msg { border-radius:8px; padding:10px 14px; margin-bottom:12px; }
 #zzm-sec .ok   { background:var(--ok-fond); border:1px solid var(--ok-bord); color:var(--ok); }
 #zzm-sec .err  { background:var(--err-fond); border:1px solid var(--err-bord); color:var(--err); }
 #zzm-sec .info { background:var(--fond); border:1px solid var(--bord); color:var(--titre); }
 #zzm-sec .warn { background:var(--warn-fond); border:1px solid var(--warn-bord); color:var(--warn); }
-#zzm-sec table { border-collapse:collapse; width:100%; }
+#zzm-sec table { border-collapse:separate; border-spacing:0; border:1px solid var(--bord); border-radius:10px; width:100%; }
+#zzm-sec table tr:first-child > th:first-child { border-top-left-radius:9px; } #zzm-sec table tr:first-child > th:last-child { border-top-right-radius:9px; }
+#zzm-sec table tr:last-child > td { border-bottom:none; }
 #zzm-sec th, #zzm-sec td { border-bottom:1px solid var(--ligne); color:var(--texte); padding:5px 8px; text-align:left; vertical-align:middle; }
 #zzm-sec th { background:var(--fond); color:var(--titre); font-size:12px; }
-#zzm-sec input, #zzm-sec select { background:var(--champ); color:var(--champ-texte); border:1px solid var(--bord); }
+#zzm-sec input, #zzm-sec select { background:var(--champ); color:var(--champ-texte); border:2px solid var(--bord); }
 #zzm-sec input[type=text] { width:260px; padding:4px 6px; }
 #zzm-sec input[type=number] { width:60px; padding:4px 6px; }
 #zzm-sec select { padding:3px 4px; min-width:180px; }
@@ -161,11 +165,11 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
 #zzm-sec a { color:var(--lien); }
 #zzm-sec code { font-size:12px; }
 #zzm-sec tr.absent td { color:var(--gris); opacity:.75; }
-#zzm-sec button { border-radius:6px; cursor:pointer; padding:8px 18px; font-size:13px; font-weight:600; }
-#zzm-sec button.primary { background:var(--bleu); border:1px solid var(--bleu); color:var(--sur-bleu); }
+#zzm-sec button { border-radius:10px; cursor:pointer; padding:8px 18px; font-size:13px; font-weight:700; }
+#zzm-sec button.primary { background:var(--bandeau); border:1px solid var(--bleu); color:var(--sur-bleu); }
 #zzm-sec button.ghost { background:var(--carte); border:1px solid var(--err); color:var(--err); }
-#zzm-sec .zzm-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 18px; }
-#zzm-sec .zzm-head a { font-size:13px; }
+#zzm-sec .zzm-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 18px; margin:6px 0 14px; padding:10px 18px; border-radius:12px; background:var(--bandeau); }
+#zzm-sec .zzm-head a { font-size:13px; color:var(--sur-bleu); text-decoration:underline; }
 #zzm-sec .zzm-foot { margin-top:22px; padding-top:8px; border-top:1px solid var(--bord); color:var(--gris); font-size:12px; }
 </style>
 
