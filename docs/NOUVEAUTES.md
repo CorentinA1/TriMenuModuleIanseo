@@ -1,5 +1,10 @@
 # Nouveautés de chaque version
 
+## Prochaine version (non publiée)
+
+- **Lisibilité avec la nouvelle interface d'IANSEO** (rev 127) : petits textes gris plus foncés, et fond des champs qui
+  suit celui d'IANSEO, pour rester lisible si un mode sombre est activé.
+
 ## 1.4.1
 
 - **Pastille de mise à jour orange**, moins alarmante que le rouge.

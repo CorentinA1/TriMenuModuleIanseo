@@ -134,9 +134,9 @@ foreach ($detectes as $d) if ($d['dossier'] !== '' && empty($d['absent'])) $parD
        pour le mode sombre. États : --text-success / --text-danger / --text-warning mêlées à --black (texte) ou à
        --row-background (fonds), lisibles dans les deux modes. */
     --titre: var(--main-text); --bleu: var(--header-dark); --sur-bleu: var(--row-main-text);
-    --lien: var(--thm-link, var(--header-dark)); --texte: var(--text-dark); --gris: var(--text-muted);
+    --lien: var(--thm-link, var(--header-dark)); --texte: var(--text-dark); --gris: color-mix(in srgb, var(--text-muted) 65%, var(--black));
     --bord: var(--input-border); --ligne: var(--table-background); --carte: var(--row-background); --fond: var(--table-background);
-    --champ: var(--text-white); --champ-texte: var(--black);
+    --champ: var(--row-background); --champ-texte: var(--black);
     --ok: color-mix(in srgb, var(--text-success) 60%, var(--black)); --ok-fond: color-mix(in srgb, var(--text-success) 14%, var(--row-background)); --ok-bord: color-mix(in srgb, var(--text-success) 45%, var(--row-background));
     --err: color-mix(in srgb, var(--text-danger) 70%, var(--black)); --err-fond: color-mix(in srgb, var(--text-danger) 14%, var(--row-background)); --err-bord: color-mix(in srgb, var(--text-danger) 45%, var(--row-background));
     --warn: color-mix(in srgb, var(--text-warning) 50%, var(--black)); --warn-fond: color-mix(in srgb, var(--text-warning) 16%, var(--row-background)); --warn-bord: color-mix(in srgb, var(--text-warning) 55%, var(--row-background));
