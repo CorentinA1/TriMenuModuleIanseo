@@ -67,3 +67,7 @@ commune à tous les modules : Greffe, TDM, Équipes, Aide au développement, Sec
   réseau). Sur la page de mise à jour (GET), si elle renvoie une version, `zzm_upd_check()` est lancé tout de suite :
   la carte « Installer la version X » apparaît sans clic sur « Vérifier ». Sans pastille, la page ne contacte pas
   GitHub ; hors ligne, l'erreur habituelle s'affiche et « Vérifier » reste disponible.
+## Présentation rev 127 (1.4.2, 22/12/2026)
+
+Style assorti à IANSEO rev 127, sans changement de fonction. Captures du guide : `node dev/guide/shots.mjs CODE=ToId …` (vues dans `dev/guide/shots.list.mjs`), puis `build.mjs`.
+`GUIDE_MASQUER` (noms séparés par des virgules) retire des captures les modules non publiés, sans rien enregistrer.
